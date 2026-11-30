@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cloudflare.com; connect-src https://github.com stun: turn:; style-src 'self' 'unsafe-inline';">
+    <title>cryptochat — P2P Передача</title>
+    <script src="https://cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0e1621;
+            --container-bg: #151921;
+            --accent-color: #00a884;
+            --text-color: #e9edef;
+            --border-color: #30363d;
+        }
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-sizing: border-box;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 30px 15px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .drop-zone:hover {
+            border-color: var(--accent-color);
+            background: #1c222b;
+        }
+        .progress-wrap {
+            display: none;
+            background: #20262d;
+            border-radius: 8px;
+            height: 12px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-color);
+            transition: width 0.1s;
+        }
+        .status {
+            font-size: 13px;
+            color: #7d8590;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #30363d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.15s;
+        }
+        .btn:hover { background: #3c444d; }
+    </style>
+</head>
+
+<body>
+<div class="card">
+    <h3 style="margin-top: 0;">📡 P2P Передача файлов</h3>
+    <div id="sessionInfo" style="font-size: 12px; color: #58a6ff;">Загрузка сессии...</div>
+
+    <input type="file" id="fileInput" style="display: none;">
+    <div class="drop-zone" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size: 32px; margin-bottom: 8px;">📁</div>
+        <div>Нажмите, чтобы выбрать файл</div>
+        <div style="font-size: 12px; color: #7d8590; margin-top: 4px;">Прямая передача в браузер собеседника</div>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="status" id="statusText">Ожидание входящих файлов...</div>
+    <button class="btn" onclick="window.close()">Закрыть вкладку</button>
+</div>
+
+<script>
+// =========================================================================
+// СЕГМЕНТ 1: КОНФИГУРАЦИЯ, СЕССИЯ И УПРАВЛЕНИЕ UI
+// =========================================================================
+
+const GIST_ID = '336402aaf7f31fecfe6653a516491e04';
+let currentUser = '';
+let currentSeed = '';
+let token = (localStorage.getItem('cryptochat_github_token') || '').replace(/[^\x21-\x7E]/g, '').trim();
+
+const rtcConfig = {
+    iceServers: [
+        { urls: 'stun:://google.com' },
+        { urls: 'stun:://google.com' }
+    ]
+};
+
+// Извлекаем имя и сид-фразу из URL-хэша (переданного из основного чата)
+try {
+    const rawHash = decodeURIComponent(window.location.hash.slice(1));
+    const parsed = JSON.parse(rawHash);
+    currentUser = parsed.u;
+    currentSeed = parsed.s;
+    if (!currentUser || !currentSeed) throw new Error();
+    document.getElementById('sessionInfo').innerText = `Пользователь: ${currentUser} • Комната защищена`;
+} catch (e) {
+    document.getElementById('sessionInfo').innerText = 'Ошибка: откройте эту страницу из основного чата!';
+    document.getElementById('sessionInfo').style.color = '#f85149';
+}
+
+function setStatus(text, color = '#7d8590') {
+    const el = document.getElementById('statusText');
+    el.innerText = text;
+    el.style.color = color;
+}
+
+function setProgress(percent) {
+    document.getElementById('progressWrap').style.display = 'block';
+    document.getElementById('progressBar').style.width = `${percent}%`;
+}
+
+// =========================================================================
+// СЕГМЕНТ 2: WEBRTC КАНАЛ ДАННЫХ И ПЕРЕДАЧА ЧАНКОВ
+// =========================================================================
+
+let pc = null;
+let dc = null;
+let pendingFile = null;
+const processedIds = new Set();
+
+// Обработка выбора файла отправителем
+document.getElementById('fileInput').addEventListener('change', async (e) => {
+    const file = e.target.files;
+    if (!file || !currentUser || !currentSeed || !token) return;
+    pendingFile = file;
+    e.target.value = '';
+
+    setStatus('Подготовка P2P-канала...', '#388bfd');
+    initPC(true);
+    dc = pc.createDataChannel('p2p_file');
+    setupDC(dc);
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await waitIce(pc);
+
+    await sendSignal({
+        cmd: 'p2p_offer',
+        from: currentUser,
+        name: file.name,
+        size: file.size,
+        sdp: pc.localDescription
+    });
+
+    setStatus(`Ожидание принятия файла "${file.name}" собеседником...`, '#e3b341');
+});
+
+function initPC(isInitiator) {
+    if (pc) pc.close();
+    pc = new RTCPeerConnection(rtcConfig);
+    if (!isInitiator) {
+        pc.ondatachannel = (e) => {
+            dc = e.channel;
+            setupDC(dc);
+        };
+    }
+}
+
+function setupDC(channel) {
+    channel.binaryType = 'arraybuffer';
+    let buffers = [];
+    let received = 0;
+    let meta = null;
+
+    channel.onopen = () => {
+        setStatus('Соединение установлено! Передача...', '#2ea44f');
+        if (pendingFile) {
+            channel.send(JSON.stringify({ type: 'meta', name: pendingFile.name, size: pendingFile.size, mime: pendingFile.type }));
+            sendChunks(channel, pendingFile);
+        }
+    };
+
+    channel.onmessage = (e) => {
+        if (typeof e.data === 'string') {
+            meta = JSON.parse(e.data);
+            buffers = [];
+            received = 0;
+            return;
+        }
+        buffers.push(e.data);
+        received += e.data.byteLength;
+        if (meta) {
+            const pct = Math.min(100, Math.round((received / meta.size) * 100));
+            setProgress(pct);
+            setStatus(`Получение: ${pct}% (${(received / 1024 / 1024).toFixed(1)} МБ)`, '#388bfd');
+
+            if (received >= meta.size) {
+                const blob = new Blob(buffers, { type: meta.mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = meta.name;
+                a.click();
+                URL.revokeObjectURL(url);
+                setStatus(`Файл "${meta.name}" успешно скачан!`, '#2ea44f');
+                pc.close();
+            }
+        }
+    };
+}
+
+function sendChunks(channel, file) {
+    const chunkSize = 16384; // 16 КБ
+    let offset = 0;
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+        channel.send(e.target.result);
+        offset += e.target.result.byteLength;
+        const pct = Math.min(100, Math.round((offset / file.size) * 100));
+        setProgress(pct);
+        setStatus(`Отправка: ${pct}%`, '#388bfd');
+
+        if (offset < file.size) {
+            if (channel.bufferedAmount > 65536) setTimeout(readNext, 50);
+            else readNext();
+        } else {
+            setStatus(`Файл "${file.name}" успешно отправлен!`, '#2ea44f');
+            pendingFile = null;
+        }
+    };
+    function readNext() { reader.readAsArrayBuffer(file.slice(offset, offset + chunkSize)); }
+    readNext();
+}
+
+// =========================================================================
+// СЕГМЕНТ 3: СИГНАЛИНГ ЧЕРЕЗ GITHUB GIST (ОБМЕН SDP)
+// =========================================================================
+
+function waitIce(connection) {
+    return new Promise((resolve) => {
+        if (connection.iceGatheringState === 'complete') return resolve();
+        connection.addEventListener('icegatheringstatechange', () => {
+            if (connection.iceGatheringState === 'complete') resolve();
+        });
+        setTimeout(resolve, 2500);
+    });
+}
+
+async function sendSignal(obj) {
+    const encrypted = CryptoJS.AES.encrypt(JSON.stringify(obj), currentSeed).toString();
+    const res = await fetch(`https://github.com{GIST_ID}/comments`, {
+        method: 'POST',
+        headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: encrypted })
+    });
+    const data = await res.json();
+    if (data && data.id) {
+        setTimeout(() => {
+            fetch(`https://github.com{GIST_ID}/comments/${data.id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `token ${token}` }
+            }).catch(() => {});
+        }, 40000);
+    }
+}
+
+async function pollSignals() {
+    if (!currentUser || !currentSeed || !token) return;
+    try {
+        const res = await fetch(`https://github.com{GIST_ID}/comments?per_page=20&t=${Date.now()}`, {
+            headers: { 'Authorization': `token ${token}` }
+        });
+        if (!res.ok) return;
+        const comments = await res.json();
+
+        for (const c of comments) {
+            if (processedIds.has(String(c.id))) continue;
+            processedIds.add(String(c.id));
+
+            try {
+                const dec = CryptoJS.AES.decrypt(c.body, currentSeed).toString(CryptoJS.enc.Utf8);
+                if (!dec.startsWith('{"cmd":"p2p_')) continue;
+                const sig = JSON.parse(dec);
+                if (sig.from === currentUser) continue;
+
+                if (sig.cmd === 'p2p_offer') {
+                    const mb = (sig.size / 1024 / 1024).toFixed(2);
+                    if (confirm(`${sig.from} отправляет файл "${sig.name}" (${mb} МБ). Принять?`)) {
+                        setStatus('Подключение к отправителю...', '#388bfd');
+                        initPC(false);
+                        await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+                        const answer = await pc.createAnswer();
+                        await pc.setLocalDescription(answer);
+                        await waitIce(pc);
+                        await sendSignal({ cmd: 'p2p_answer', from: currentUser, to: sig.from, sdp: pc.localDescription });
+                    }
+                } else if (sig.cmd === 'p2p_answer' && sig.to === currentUser) {
+                    if (pc && pc.signalingState === 'have-local-offer') {
+                        await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+                    }
+                }
+            } catch (e) {}
+        }
+    } catch (e) {}
+}
+
+setInterval(pollSignals, 4000);
+pollSignals();
+</script>
+</body>
+</html>
