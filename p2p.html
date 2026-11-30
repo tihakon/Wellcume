@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cloudflare.com; connect-src https://github.com stun: turn:; style-src 'self' 'unsafe-inline';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src https://api.github.com  stun: turn:; style-src 'self' 'unsafe-inline';">
     <title>cryptochat — P2P Передача</title>
     <script src="https://cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <style>
@@ -294,7 +294,7 @@ function waitIce(connection) {
 
 async function sendSignal(obj) {
     const encrypted = CryptoJS.AES.encrypt(JSON.stringify(obj), currentSeed).toString();
-    const res = await fetch(`https://github.com{GIST_ID}/comments`, {
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}/comments`, {
         method: 'POST',
         headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ body: encrypted })
@@ -303,7 +303,7 @@ async function sendSignal(obj) {
     const data = await res.json();
     if (data && data.id) {
         setTimeout(() => {
-            fetch(`https://github.com{GIST_ID}/comments/${data.id}`, {
+            fetch(`https://api.github.com/gists/${GIST_ID}/comments/${data.id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `token ${token}` }
             }).catch(() => {});
@@ -315,7 +315,7 @@ async function pollSignals() {
     if (!currentUser || !currentSeed || !token) return;
     try {
         // 1. Узнаем актуальное количество комментариев в Gist
-        const gistRes = await fetch(`https://github.com{GIST_ID}?t=${Date.now()}`, {
+        const gistRes = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {
             headers: { 'Authorization': `token ${token}` }
         });
         if (!gistRes.ok) return;
@@ -325,7 +325,7 @@ async function pollSignals() {
 
         // 2. Запрашиваем именно ПОСЛЕДНЮЮ страницу (по 100 штук)
         const lastPage = Math.ceil(totalComments / 100);
-        const res = await fetch(`https://github.com{GIST_ID}/comments?per_page=100&page=${lastPage}&t=${Date.now()}`, {
+        const res = await fetch(`https://api.github.com/gists/${GIST_ID}/comments?per_page=100&page=${lastPage}&t=${Date.now()}`, {
             headers: { 'Authorization': `token ${token}` }
         });
         if (!res.ok) return;
