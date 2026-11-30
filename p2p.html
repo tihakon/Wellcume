@@ -162,36 +162,47 @@ let dc = null;
 let pendingFile = null;
 const processedIds = new Set();
 
-// Обработка выбора файла отправителем
 document.getElementById('fileInput').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files[0]; // Исправлено: берем первый файл [0]
     if (!file || !currentUser || !currentSeed || !token) return;
     pendingFile = file;
     e.target.value = '';
 
-    setStatus('Подготовка P2P-канала...', '#388bfd');
-    initPC(true);
-    dc = pc.createDataChannel('p2p_file');
-    setupDC(dc);
+    try {
+        setStatus('Подготовка P2P-канала...', '#388bfd');
+        initPC(true);
+        dc = pc.createDataChannel('p2p_file');
+        setupDC(dc);
 
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    await waitIce(pc);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await waitIce(pc);
 
-    await sendSignal({
-        cmd: 'p2p_offer',
-        from: currentUser,
-        name: file.name,
-        size: file.size,
-        sdp: pc.localDescription
-    });
+        setStatus('Отправка приглашения в чат...', '#388bfd');
+        await sendSignal({
+            cmd: 'p2p_offer',
+            from: currentUser,
+            name: file.name,
+            size: file.size,
+            sdp: pc.localDescription
+        });
 
-    setStatus(`Ожидание принятия файла "${file.name}" собеседником...`, '#e3b341');
+        setStatus(`Ожидание принятия "${file.name}" собеседником...`, '#e3b341');
+    } catch (err) {
+        setStatus('Ошибка: ' + err.message, '#f85149');
+    }
 });
 
 function initPC(isInitiator) {
     if (pc) pc.close();
     pc = new RTCPeerConnection(rtcConfig);
+    
+    pc.oniceconnectionstatechange = () => {
+        if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') {
+            setStatus('Ошибка прямого P2P-соединения (блокировка NAT/брандмауэра)', '#f85149');
+        }
+    };
+
     if (!isInitiator) {
         pc.ondatachannel = (e) => {
             dc = e.channel;
@@ -244,7 +255,7 @@ function setupDC(channel) {
 }
 
 function sendChunks(channel, file) {
-    const chunkSize = 16384; // 16 КБ
+    const chunkSize = 16384;
     let offset = 0;
     const reader = new FileReader();
 
@@ -268,7 +279,7 @@ function sendChunks(channel, file) {
 }
 
 // =========================================================================
-// СЕГМЕНТ 3: СИГНАЛИНГ ЧЕРЕЗ GITHUB GIST (ОБМЕН SDP)
+// СЕГМЕНТ 3: СИГНАЛИНГ ЧЕРЕЗ GITHUB GIST (С ЧТЕНИЕМ ПОСЛЕДНЕЙ СТРАНИЦЫ)
 // =========================================================================
 
 function waitIce(connection) {
@@ -288,6 +299,7 @@ async function sendSignal(obj) {
         headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ body: encrypted })
     });
+    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
     const data = await res.json();
     if (data && data.id) {
         setTimeout(() => {
@@ -295,20 +307,34 @@ async function sendSignal(obj) {
                 method: 'DELETE',
                 headers: { 'Authorization': `token ${token}` }
             }).catch(() => {});
-        }, 40000);
+        }, 45000);
     }
 }
 
 async function pollSignals() {
     if (!currentUser || !currentSeed || !token) return;
     try {
-        const res = await fetch(`https://github.com{GIST_ID}/comments?per_page=20&t=${Date.now()}`, {
+        // 1. Узнаем актуальное количество комментариев в Gist
+        const gistRes = await fetch(`https://github.com{GIST_ID}?t=${Date.now()}`, {
+            headers: { 'Authorization': `token ${token}` }
+        });
+        if (!gistRes.ok) return;
+        const gistData = await gistRes.json();
+        const totalComments = gistData.comments || 0;
+        if (totalComments === 0) return;
+
+        // 2. Запрашиваем именно ПОСЛЕДНЮЮ страницу (по 100 штук)
+        const lastPage = Math.ceil(totalComments / 100);
+        const res = await fetch(`https://github.com{GIST_ID}/comments?per_page=100&page=${lastPage}&t=${Date.now()}`, {
             headers: { 'Authorization': `token ${token}` }
         });
         if (!res.ok) return;
         const comments = await res.json();
 
-        for (const c of comments) {
+        // Берем только последние 15 комментариев для проверки
+        const recentComments = comments.slice(-15);
+
+        for (const c of recentComments) {
             if (processedIds.has(String(c.id))) continue;
             processedIds.add(String(c.id));
 
@@ -331,6 +357,7 @@ async function pollSignals() {
                     }
                 } else if (sig.cmd === 'p2p_answer' && sig.to === currentUser) {
                     if (pc && pc.signalingState === 'have-local-offer') {
+                        setStatus('Получен ответ, установка прямого канала...', '#388bfd');
                         await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
                     }
                 }
@@ -339,7 +366,7 @@ async function pollSignals() {
     } catch (e) {}
 }
 
-setInterval(pollSignals, 4000);
+setInterval(pollSignals, 3500);
 pollSignals();
 </script>
 </body>
