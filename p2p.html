@@ -114,7 +114,7 @@
 const GIST_ID = '336402aaf7f31fecfe6653a516491e04';
 let currentUser = '';
 let currentSeed = '';
-let token = (localStorage.getItem('cryptochat_github_token') || '').replace(/[^\x21-\x7E]/g, '').trim();
+let token = '';
 
 const rtcConfig = {
     iceServers: [
@@ -123,16 +123,22 @@ const rtcConfig = {
     ]
 };
 
-// Извлекаем имя и сид-фразу из URL-хэша (переданного из основного чата)
+// Извлекаем имя, сид-фразу и токен из URL-хэша
 try {
     const rawHash = decodeURIComponent(window.location.hash.slice(1));
     const parsed = JSON.parse(rawHash);
     currentUser = parsed.u;
     currentSeed = parsed.s;
-    if (!currentUser || !currentSeed) throw new Error();
+    token = (parsed.t || '').replace(/[^\x21-\x7E]/g, '').trim();
+
+    if (!currentUser || !currentSeed || !token) throw new Error();
+    
+    // Сразу стираем токен и сид из адресной строки браузера для безопасности
+    history.replaceState(null, '', window.location.pathname);
+
     document.getElementById('sessionInfo').innerText = `Пользователь: ${currentUser} • Комната защищена`;
 } catch (e) {
-    document.getElementById('sessionInfo').innerText = 'Ошибка: откройте эту страницу из основного чата!';
+    document.getElementById('sessionInfo').innerText = 'Ошибка: откройте эту страницу кнопкой + из чата!';
     document.getElementById('sessionInfo').style.color = '#f85149';
 }
 
