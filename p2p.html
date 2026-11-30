@@ -164,7 +164,7 @@ const processedIds = new Set();
 
 // Обработка выбора файла отправителем
 document.getElementById('fileInput').addEventListener('change', async (e) => {
-    const file = e.target.files;
+    const file = e.target.files[0];
     if (!file || !currentUser || !currentSeed || !token) return;
     pendingFile = file;
     e.target.value = '';
