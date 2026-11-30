@@ -1237,7 +1237,9 @@ async function loadMessages(forceFullReload = false) {
                     } catch (err) {}
                     return;
                 }
-
+				
+				if (decrypted.startsWith('{"cmd":"p2p_')) return;
+				
                 visibleMessages.push({ id: String(comment.id), text: decrypted });
             } catch (e) {}
         });
@@ -1791,8 +1793,14 @@ function autoResizeInput() {
 // Заглушка для кнопки "+"
 function random() {
     if (!currentUser || !currentSeed) return alert("Сначала войдите в чат!");
-    const hashData = encodeURIComponent(JSON.stringify({ u: currentUser, s: currentSeed }));
-    window.open(`p2p.html#${hashData}`, '_blank');
+    const token = getGithubToken();
+    if (!token) return alert("Сначала задайте GitHub-токен в меню!");
+
+    const P2P_URL = 'https://tihakon.github.io/Wellcume/p2p.html'; // <-- Вставьте вашу ссылку
+    const payload = JSON.stringify({ u: currentUser, s: currentSeed, t: token });
+    const hashData = encodeURIComponent(payload);
+    
+    window.open(`${P2P_URL}#${hashData}`, '_blank');
 }
 
 // --- СЛУШАТЕЛИ СОБЫТИЙ КЛАВИАТУРЫ И ПРОКРУТКИ ---
