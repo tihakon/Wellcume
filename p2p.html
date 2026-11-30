@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src https://api.github.com  stun: turn:; style-src 'self' 'unsafe-inline';">
     <title>cryptochat — P2P Передача</title>
-    <script src="https://cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <style>
         :root {
             --bg-color: #0e1621;
@@ -119,7 +119,8 @@ let token = '';
 const rtcConfig = {
     iceServers: [
         { urls: 'stun:://google.com' },
-        { urls: 'stun:://google.com' }
+        { urls: 'stun:://google.com' },
+        { urls: 'stun:://cloudflare.com' }
     ]
 };
 
