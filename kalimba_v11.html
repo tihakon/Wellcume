@@ -1543,13 +1543,6 @@ async function unhideMessageForAll(event, msgId, hideCmdCommentId) {
     }
 }
 
-function triggerAdminEditFromMenu() {
-    if (selectedCommentIds.size === 0) return alert("Сначала выделите сообщение для редактирования!");
-    if (selectedCommentIds.size > 1) return alert("Для редактирования нужно выделить только ОДНО сообщение!");
-    const singleId = Array.from(selectedCommentIds)[0];
-    editMessage({ stopPropagation: () => {} }, singleId);
-}
-
 function editMessage(event, commentId) {
     event.stopPropagation();
     if (!verifyAdmin()) return;
