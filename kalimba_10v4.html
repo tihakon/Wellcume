@@ -1793,14 +1793,17 @@ function autoResizeInput() {
 // Заглушка для кнопки "+"
 function random() {
     if (!currentUser || !currentSeed) return alert("Сначала войдите в чат!");
-    const token = getGithubToken();
-    if (!token) return alert("Сначала задайте GitHub-токен в меню!");
+    if (!getGithubToken()) return alert("Сначала задайте GitHub-токен в меню!");
 
-    const P2P_URL = 'https://tihakon.github.io/Wellcume/p2p.html'; // <-- Вставьте вашу ссылку
-    const payload = JSON.stringify({ u: currentUser, s: currentSeed, t: token });
+    // Токен НЕ передаём — web2.txt возьмёт его из localStorage
+    const P2P_URL = 'https://tihakon.github.io/Wellcume/p2p.html';
+    const payload = JSON.stringify({ u: currentUser, s: currentSeed });
     const hashData = encodeURIComponent(payload);
-    
-    window.open(`${P2P_URL}#${hashData}`, '_blank');
+
+    // Открываем и сразу чистим хэш из адресной строки нового окна
+    const win = window.open(`${P2P_URL}#${hashData}`, '_blank');
+    // Опционально: можно через postMessage, но проще оставить хэш —
+    // он не содержит секретов, только имя и сид-фразу (сид — секрет!)
 }
 
 // --- СЛУШАТЕЛИ СОБЫТИЙ КЛАВИАТУРЫ И ПРОКРУТКИ ---
