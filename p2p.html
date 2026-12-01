@@ -185,8 +185,17 @@ const POLL_INTERVAL_MS = 4000;
 const rtcConfig = {
     iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' }
-        // { urls: 'turn:your.turn.server:3478', username: 'user', credential: 'pass' }
+        { urls: 'stun:stun1.l.google.com:19302' },
+        {
+            urls: 'turn:openrelay.metered.ca:80',
+            username: 'openrelayproject',
+            credential: 'openrelayprojectsecret'
+        },
+        {
+            urls: 'turn:openrelay.metered.ca:443',
+            username: 'openrelayproject',
+            credential: 'openrelayprojectsecret'
+        }
     ]
 };
 
