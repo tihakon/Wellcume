@@ -640,7 +640,7 @@ function isFreshSignal(comment) {
 async function pollSignals() {
     if (!currentUser || !currentSeed || !token) return;
     try {
-        const res = await githubApi(`/comments?per_page=30&t=${Date.now()}`, { method: 'GET' });
+        const res = await githubApi(`/comments?per_page=100&t=${Date.now()}`, { method: 'GET' });
         const comments = await res.json();
 
         for (const c of comments) {
