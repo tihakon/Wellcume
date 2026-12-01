@@ -774,14 +774,14 @@ input:focus { border-color: var(--accent-color); }
         <div id="messages"></div>
         
         <!-- КНОПКА ПРОКРУТКИ ВНИЗ и НИЖНЯЯ ПЛАВАЮЩАЯ ПАНЕЛЬ ДЕЙСТВИЙ -->
-        <div class="floating-bottom-actions">
-            <button id="floatingDeleteBtn" onclick="triggerAdminDelete()" class="btn-A1 action-pill-btn" style="display: none; background: #da3637;" title="Удалить выбранные сообщения"><span>Удалить</span><span>🗑️</span></button>
-            <button id="floatingEditBtn" onclick="triggerAdminEditFromMenu()" class="btn-A1 action-pill-btn" style="display: none; background: #388bfd;" title="Редактировать выбранное сообщение"><span>Править</span><span>✏️</span></button>
-            <button id="floatingPinBtn" onclick="triggerAdminPin()" class="btn-A1 action-pill-btn" style="display: none; background: #00a884;" title="Закрепить или открепить сообщение"><span>Закрепить</span><span>📌</span></button>
-            <button id="copySelectionBtn" onclick="copySelectedMessages()" class="btn-A1 action-pill-btn" style="display: none; background: #2ea44f;" title="Копировать выбранное"><span>Копировать</span><span>📋</span></button>
-            <button id="clearSelectionBtn" onclick="clearSelection()" class="btn-A1 action-pill-btn" style="display: none; background: #30363d; border: 1px solid var(--border-color);" title="Снять выделение"><span>Отмена (0)</span><span>✖</span></button>
-            <button id="scroll-down-btn" onclick="scrollToBottom()" title="Вниз"><span>Вниз</span><span>▼</span></button>
-        </div>
+		<div class="floating-bottom-actions">
+			<button id="floatingDeleteBtn" onclick="triggerAdminDelete()" class="btn-A1 action-pill-btn" style="display: none; background: #da3637;" title="Удалить выбранные сообщения"><span>Удалить</span><span>🗑️</span></button>
+			<button id="floatingHideBtn" onclick="triggerAdminHide()" class="btn-A1 action-pill-btn" style="display: none; background: #8957e5;" title="Скрыть выбранные сообщения"><span>Скрыть</span><span>✖</span></button>
+			<button id="floatingPinBtn" onclick="triggerAdminPin()" class="btn-A1 action-pill-btn" style="display: none; background: #00a884;" title="Закрепить или открепить сообщение"><span>Закрепить</span><span>📌</span></button>
+			<button id="copySelectionBtn" onclick="copySelectedMessages()" class="btn-A1 action-pill-btn" style="display: none; background: #2ea44f;" title="Копировать выбранное"><span>Копировать</span><span>📋</span></button>
+			<button id="clearSelectionBtn" onclick="clearSelection()" class="btn-A1 action-pill-btn" style="display: none; background: #30363d; border: 1px solid var(--border-color);" title="Снять выделение"><span>Отмена (0)</span><span>✖</span></button>
+			<button id="scroll-down-btn" onclick="scrollToBottom()" title="Вниз"><span>Вниз</span><span>▼</span></button>
+		</div>
 
         <!-- НИЖНЯЯ ПАНЕЛЬ ВВОДА -->
         <div class="bottom-bar">
@@ -1164,14 +1164,16 @@ async function loadMessages(forceFullReload = false) {
             const adminClass = isAdmin ? 'admin-mode' : '';
             const hiddenClass = isHidden ? 'hidden-msg' : '';
             
-            let actionBtnHtml = '';
-            if (isAdmin) {
-                if (isHidden) {
-                    actionBtnHtml = `<button class="edit-msg-btn unhide-msg-btn" onclick="unhideMessageForAll(event, '${msg.id}', '${hideCmdCommentId}')" title="Вернуть в ленту для всех">👁️</button>`;
-                } else {
-                    actionBtnHtml = `<button class="edit-msg-btn" onclick="hideMessageForAll(event, '${msg.id}')" title="Скрыть для всех">✖</button>`;
-                }
-            }
+           let actionBtnHtml = '';
+			if (isAdmin) {
+				if (isHidden) {
+					// Скрытое сообщение: кнопка «Вернуть» остаётся в облачке
+					actionBtnHtml = `<button class="edit-msg-btn unhide-msg-btn" onclick="unhideMessageForAll(event, '${msg.id}', '${hideCmdCommentId}')" title="Вернуть в ленту для всех">👁️</button>`;
+				} else {
+					// Обычное сообщение: в облачке теперь «Править», а не «Скрыть»
+					actionBtnHtml = `<button class="edit-msg-btn" onclick="editMessage(event, '${msg.id}')" title="Редактировать сообщение">✏️</button>`;
+				}
+			}
             
             msgDiv.innerHTML += `<div class="msg-item ${isSelectedClass} ${adminClass} ${hiddenClass}" id="msg-${msg.id}" onclick="selectMessage('${msg.id}')" style="cursor: pointer;">${safeText}${actionBtnHtml}</div>`;
         });
@@ -1337,7 +1339,7 @@ function updateSelectionUI() {
     const clearBtn = document.getElementById('clearSelectionBtn');
     const copyBtn = document.getElementById('copySelectionBtn');
     const floatDelBtn = document.getElementById('floatingDeleteBtn');
-    const floatEditBtn = document.getElementById('floatingEditBtn');
+    const floatHideBtn = document.getElementById('floatingHideBtn');
     const floatPinBtn = document.getElementById('floatingPinBtn');
     const isAdmin = (CryptoJS.SHA256(currentUser).toString() === SUSER);
 
@@ -1361,19 +1363,27 @@ function updateSelectionUI() {
             }
         }
 
-        if (floatEditBtn) {
-            floatEditBtn.style.display = (isAdmin && selectedCommentIds.size === 1) ? 'inline-flex' : 'none';
-        }
         if (floatDelBtn) {
             floatDelBtn.style.display = isAdmin ? 'inline-flex' : 'none';
             floatDelBtn.innerHTML = `<span>Удалить (${selectedCommentIds.size})</span><span>🗑️</span>`;
+        }
+
+        // Новая кнопка «Скрыть»
+        if (floatHideBtn) {
+            // Показываем только админу, и только если среди выбранных есть не скрытые
+            const hasVisibleSelected = Array.from(selectedCommentIds).some(id => {
+                const el = document.getElementById(`msg-${id}`);
+                return el && !el.classList.contains('hidden-msg');
+            });
+            floatHideBtn.style.display = (isAdmin && hasVisibleSelected) ? 'inline-flex' : 'none';
+            floatHideBtn.innerHTML = `<span>Скрыть (${selectedCommentIds.size})</span><span>✖</span>`;
         }
     } else {
         if (clearBtn) clearBtn.style.display = 'none';
         if (copyBtn) copyBtn.style.display = 'none';
         if (floatPinBtn) floatPinBtn.style.display = 'none';
-        if (floatEditBtn) floatEditBtn.style.display = 'none';
         if (floatDelBtn) floatDelBtn.style.display = 'none';
+        if (floatHideBtn) floatHideBtn.style.display = 'none';
     }
     const scrollDownBtn = document.getElementById('scroll-down-btn');
     if (scrollDownBtn) {
@@ -1612,6 +1622,49 @@ async function saveEditedMessage() {
         if (indicator) indicator.className = 'status-dot error';
     } finally {
         if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = '💾 Сохранить'; }
+    }
+}
+
+// Массово скрывает все выделенные сообщения (отправляет hide-команду для каждого)
+async function triggerAdminHide() {
+    if (selectedCommentIds.size === 0) return alert("Сначала выделите хотя бы одно сообщение!");
+    if (!verifyAdmin()) return;
+    if (!confirm(`Скрыть выбранные сообщения (${selectedCommentIds.size} шт.) для всех участников?`)) return;
+
+    const token = getGithubToken();
+    if (!token) return alert("Ключ доступа не задан!");
+
+    const indicator = document.getElementById('statusIndicator');
+    if (indicator) indicator.className = 'status-dot loading';
+
+    const idsToHide = Array.from(selectedCommentIds);
+
+    try {
+        for (const id of idsToHide) {
+            const commandText = JSON.stringify({ cmd: "hide", id: String(id) });
+            const encrypted = CryptoJS.AES.encrypt(commandText, currentSeed).toString();
+
+            const response = await fetch(`https://api.github.com/gists/${GIST_ID}/comments`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `token ${token}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/vnd.github+json'
+                },
+                body: JSON.stringify({ body: encrypted })
+            });
+
+            updateRateLimitFromResponse(response);
+
+            if (!response.ok) throw new Error(`Ошибка при скрытии (код ${response.status})`);
+            selectedCommentIds.delete(id);
+        }
+        updateSelectionUI();
+        await loadMessages(true);
+    } catch (err) {
+        alert("Ошибка: " + err.message);
+        if (indicator) indicator.className = 'status-dot error';
+        await loadMessages(true);
     }
 }
 
