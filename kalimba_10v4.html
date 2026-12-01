@@ -2,11 +2,8 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'  https://cdnjs.cloudflare.com; connect-src https://api.github.com stun: turn:; style-src 'self' 'unsafe-inline';">
-
-	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src https://api.github.com; style-src 'self' 'unsafe-inline';">
-
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src https://api.github.com stun: turn:; style-src 'self' 'unsafe-inline';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>kalimba 10v3</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <style>
@@ -33,7 +30,6 @@ body {
     height: 100vh;
 }
 
-/* Основной контейнер мессенджера (ограничен по ширине для удобства на ПК) */
 .container { 
     width: 100%; 
     max-width: 500px; 
@@ -44,7 +40,6 @@ body {
     height: 100vh;
 }
 
-/* Экран авторизации (ввод ника и сид-фразы) */
 #login-screen {
     padding: 40px 20px;
     justify-content: center;
@@ -55,7 +50,6 @@ body {
     box-sizing: border-box;
 }
 
-/* Базовый стиль текстовых полей ввода */
 input { 
     width: 100%; 
     padding: 15px; 
@@ -70,7 +64,6 @@ input {
 }
 input:focus { border-color: var(--accent-color); }
 
-/* Обёртка и кнопка "глазок" для скрытия/показа сид-фразы при входе */
 .seed-input-wrapper {
     position: relative;
     width: 100%;
@@ -97,7 +90,6 @@ input:focus { border-color: var(--accent-color); }
 }
 .toggle-seed-btn:hover { color: var(--text-color); }
 
-/* Стандартная акцентная кнопка (вход, меню, выход, действия в шапке) */
 .btn-A1 { 
     width: 100%; 
     padding: 15px; 
@@ -112,17 +104,12 @@ input:focus { border-color: var(--accent-color); }
 }
 .btn-A1:active { opacity: 0.7; }
 
-/*  =========================================================================
-//   ГРУППА 2: ЭКРАН ЧАТА, ШАПКА И ИНДИКАТОР СТАТУСА СЕТИ
-//  ========================================================================= */
-
 #chat-screen { 
     display: none; 
     flex-direction: column; 
     height: 100vh; 
 }
 
-/* Верхняя панель навигации чата */
 .header {
     padding: 10px;
     background: #20262d;
@@ -132,7 +119,6 @@ input:focus { border-color: var(--accent-color); }
     box-shadow: 0 2px 5px rgba(0,0,0,0.3);
 }
 
-/* Точка-индикатор состояния сети (серый / зелёный / красный / пульсирующий синий) */
 .status-dot {
     width: 100%;
     height: 100%;
@@ -160,10 +146,6 @@ input:focus { border-color: var(--accent-color); }
     box-shadow: 0 0 10px rgba(56, 139, 253, 0.6);
     animation: pulse-animation 0.8s infinite ease-in-out;
 }
-
-/*  =========================================================================
-//   ГРУППА 3: ВЫПАДАЮЩЕЕ МЕНЮ УПРАВЛЕНИЯ И БЕЙДЖ СИД-ФРАЗЫ
-//  ========================================================================= */
 
 .menu-container {
     position: relative;
@@ -195,7 +177,6 @@ input:focus { border-color: var(--accent-color); }
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Заголовок секции меню */
 .menu-section-label {
     font-size: 11px;
     text-transform: uppercase;
@@ -205,7 +186,6 @@ input:focus { border-color: var(--accent-color); }
     font-weight: 600;
 }
 
-/* Строка заголовка группы "ЧАТ" с бейджем сид-фразы справа */
 .menu-header-row {
     display: flex;
     justify-content: space-between;
@@ -214,7 +194,6 @@ input:focus { border-color: var(--accent-color); }
 }
 .menu-header-row .menu-section-label { padding: 0; }
 
-/* Кликабельный бейдж текущей сид-фразы */
 .seed-badge {
     font-size: 11px;
     background: #24303f;
@@ -234,14 +213,12 @@ input:focus { border-color: var(--accent-color); }
     border-color: #58a6ff;
 }
 
-/* Тонкий разделитель между группами пунктов меню */
 .menu-divider {
     height: 1px;
     background: var(--border-color);
     margin: 5px 8px;
 }
 
-/* Кнопка-пункт внутри выпадающего меню */
 .menu-item-btn {
     width: 100%;
     padding: 10px 12px;
@@ -261,12 +238,8 @@ input:focus { border-color: var(--accent-color); }
 .menu-item-btn:hover { background: #262e3a; }
 .menu-item-btn:active { background: #30363d; }
 
-/*  =========================================================================
-//   ГРУППА 4: ПАНЕЛЬ ЖИВОГО ПОИСКА И ЗАКРЕПЛЁННОЕ СООБЩЕНИЕ
-//  ========================================================================= */
-
 .search-bar {
-    display: none; /* Скрыта, пока пользователь не нажмёт "Поиск по чату" */
+    display: none;
     padding: 8px 12px;
     background: #1c222b;
     border-bottom: 1px solid var(--border-color);
@@ -294,7 +267,6 @@ input:focus { border-color: var(--accent-color); }
 }
 .close-search-btn:hover { background: #3c444d; }
 
-/* Плашка закреплённого сообщения под шапкой */
 .pinned-banner {
     display: none;
     padding: 8px 14px;
@@ -329,7 +301,6 @@ input:focus { border-color: var(--accent-color); }
     text-overflow: ellipsis;
 }
 
-/* Анимация подсветки сообщения при переходе из закрепа */
 @keyframes highlightPulse {
     0% { background: rgba(0, 168, 132, 0.35); border-color: var(--accent-color); }
     100% { background: #20262d; border-color: transparent; }
@@ -337,10 +308,6 @@ input:focus { border-color: var(--accent-color); }
 .msg-item.highlight-jump {
     animation: highlightPulse 1.5s ease-out;
 }
-
-/*  =========================================================================
-//   ГРУППА 5: ЛЕНТА СООБЩЕНИЙ, ВЫДЕЛЕНИЕ И АДМИН-КНОПКА РЕДАКТИРОВАНИЯ
-//  ========================================================================= */
 
 #messages { 
     flex-grow: 1; 
@@ -351,9 +318,6 @@ input:focus { border-color: var(--accent-color); }
     gap: 8px;
 }
 
-/* КАСТОМНАЯ ПОЛОСА ПРОКРУТКИ (ЛЕНТА СООБЩЕНИЙ И ПОЛЯ ВВОДА) */
-
-/* 1. Поддержка для Firefox */
 #messages,
 #msgInput,
 .modal-textarea {
@@ -361,47 +325,41 @@ input:focus { border-color: var(--accent-color); }
     scrollbar-color: #30363d transparent;
 }
 
-/* 2. Поддержка для Chrome, Edge, Safari, Яндекс.Браузер */
 #messages::-webkit-scrollbar,
 #msgInput::-webkit-scrollbar,
 .modal-textarea::-webkit-scrollbar {
-    width: 6px; /* Тонкая аккуратная полоса */
+    width: 6px;
 }
 
-/* Дорожка (фон скроллбара) — делаем полностью прозрачной */
 #messages::-webkit-scrollbar-track,
 #msgInput::-webkit-scrollbar-track,
 .modal-textarea::-webkit-scrollbar-track {
     background: transparent;
-    margin: 4px 0; /* Небольшой отступ сверху и снизу */
+    margin: 4px 0;
 }
 
-/* Сам ползунок */
 #messages::-webkit-scrollbar-thumb,
 #msgInput::-webkit-scrollbar-thumb,
 .modal-textarea::-webkit-scrollbar-thumb {
-    background-color: rgba(125, 133, 144, 0.35); /* Полупрозрачный серо-синий */
-    border-radius: 10px; /* Полностью скруглённые края */
+    background-color: rgba(125, 133, 144, 0.35);
+    border-radius: 10px;
     transition: background-color 0.2s ease;
 }
 
-/* Подсветка ползунка при наведении курсора */
 #messages::-webkit-scrollbar-thumb:hover,
 #msgInput::-webkit-scrollbar-thumb:hover,
 .modal-textarea::-webkit-scrollbar-thumb:hover {
     background-color: rgba(125, 133, 144, 0.65);
 }
 
-/* Подсветка в акцентный цвет при зажатии мышью */
 #messages::-webkit-scrollbar-thumb:active,
 #msgInput::-webkit-scrollbar-thumb:active,
 .modal-textarea::-webkit-scrollbar-thumb:active {
     background-color: var(--accent-color);
 }
 
-/* Пузырёк отдельного сообщения */
 .msg-item { 
-    position: relative; /* Нужно для позиционирования кнопки в правом верхнем углу */
+    position: relative;
     background: #20262d; 
     padding: 10px 15px; 
     border-radius: 10px; 
@@ -414,25 +372,21 @@ input:focus { border-color: var(--accent-color); }
     transition: all 0.2s ease;
 }
 
-/* Подсветка выделенного сообщения при клике */
 .msg-item.selected {
     border: 1px solid #388bfd !important;
     background: #1b263b !important;
 }
 
-/* Дополнительный отступ справа для админа, чтобы текст не заходил под кнопку */
 .msg-item.admin-mode {
     padding-right: 36px;
 }
 
-/* Особый вид для скрытых сообщений (виден админу в режиме "Показать скрытые") */
 .msg-item.hidden-msg {
     background: #231922 !important;
     border: 1px dashed #8957e5 !important;
     opacity: 0.78;
 }
 
-/* Кнопка скрытия сообщения (видна только администратору) */
 .edit-msg-btn {
     position: absolute;
     top: 6px;
@@ -451,7 +405,6 @@ input:focus { border-color: var(--accent-color); }
     color: #e9edef;
 }
 
-/* Кнопка возврата скрытого сообщения в ленту */
 .unhide-msg-btn {
     color: #2ea44f;
 }
@@ -460,7 +413,6 @@ input:focus { border-color: var(--accent-color); }
     color: #e9edef;
 }
 
-/* Плавающая нижняя панель справа (вертикальный столбик над полем ввода) */
 .floating-bottom-actions {
     position: absolute;
     bottom: 70px;
@@ -481,7 +433,6 @@ input:focus { border-color: var(--accent-color); }
     gap: 6px;
 }
 
-/* Единый размер и выравнивание: текст слева, иконка строго в правом углу */
 .floating-bottom-actions .action-pill-btn {
     min-width: 128px;
     width: auto;
@@ -493,7 +444,6 @@ input:focus { border-color: var(--accent-color); }
     justify-content: space-between;
 }
 
-/* Плавающая круглая кнопка быстрой прокрутки вниз (базовый вид) */
 #scroll-down-btn {
     display: none;
     width: 40px;
@@ -509,12 +459,10 @@ input:focus { border-color: var(--accent-color); }
 }
 #scroll-down-btn:active { background: #2b394a; }
 
-/* Прячем текстовую подпись "Вниз", пока кнопка круглая */
 #scroll-down-btn span:first-child {
     display: none;
 }
 
-/* Вид плашки (активируется, когда выделены сообщения) */
 #scroll-down-btn.expanded-pill {
     min-width: 128px;
     width: auto;
@@ -529,9 +477,8 @@ input:focus { border-color: var(--accent-color); }
     display: inline;
 }
 
-/* === МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ === */
 .modal-overlay {
-    display: none; /* Скрыто по умолчанию */
+    display: none;
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
     background: rgba(0, 0, 0, 0.75);
@@ -610,7 +557,6 @@ input:focus { border-color: var(--accent-color); }
 .modal-btn-save { background: var(--accent-color); color: white; }
 .modal-btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Контейнер скрытой части длинного сообщения */
 .msg-cut-body {
     display: none;
 }
@@ -619,7 +565,6 @@ input:focus { border-color: var(--accent-color); }
     display: inline;
 }
 
-/* Кнопка "Показать полностью / Свернуть" */
 .msg-cut-toggle {
     display: inline-block;
     margin-top: 6px;
@@ -639,11 +584,6 @@ input:focus { border-color: var(--accent-color); }
     background: rgba(56, 139, 253, 0.28);
 }
 
-/*  =========================================================================
-//   ГРУППА 6: НИЖНЯЯ ПАНЕЛЬ ВВОДА И ВЫНЕСЕННАЯ КНОПКА ОТПРАВКИ
-//  ========================================================================= */
-
-/* Общий контейнер нижней панели (капсула слева + кнопка отправки справа) */
 .bottom-bar {
     margin: 10px;
     display: flex;
@@ -651,7 +591,6 @@ input:focus { border-color: var(--accent-color); }
     gap: 8px;
 }
 
-/* Внутренняя капсула (поле ввода + кнопка "+") */
 .input-area {
     flex-grow: 1;
     margin: 0;
@@ -665,7 +604,6 @@ input:focus { border-color: var(--accent-color); }
 }
 .input-area:focus-within { background: #2b394a; }
 
-/* Авторастягиваемое многострочное поле сообщения */
 #msgInput { 
     margin: 0; 
     flex-grow: 1; 
@@ -685,7 +623,6 @@ input:focus { border-color: var(--accent-color); }
     font-family: inherit;
 }
 
-/* Кнопка "+" внутри правой части капсулы ввода */
 .addmsg-btn { 
     width: 44px; 
     height: 38px; 
@@ -704,7 +641,6 @@ input:focus { border-color: var(--accent-color); }
 }
 .addmsg-btn:active { background: rgba(255, 255, 255, 0.05); }
 
-/* Вынесенная круглая кнопка отправки сообщения справа */
 .sendmsg-btn { 
     width: 40px; 
     height: 40px; 
@@ -742,14 +678,13 @@ input:focus { border-color: var(--accent-color); }
         <h2 style="margin-bottom: 30px;">🔐 cryptochat</h2>
         <input type="text" id="userName" maxlength="16" placeholder="Ваше имя">
         
-	<div class="seed-input-wrapper">
-		<input type="password" id="seedPhrase" maxlength="16" placeholder="Сид-фраза">
-		<button type="button" class="toggle-seed-btn" onclick="toggleSeedVisibility()" title="Показать/скрыть сид-фразу">*</button>
-	</div>
+        <div class="seed-input-wrapper">
+            <input type="password" id="seedPhrase" maxlength="16" placeholder="Сид-фраза">
+            <button type="button" class="toggle-seed-btn" onclick="toggleSeedVisibility()" title="Показать/скрыть сид-фразу">*</button>
+        </div>
 
         <button type="button" class="btn-A1" onclick="enterChat()" style="margin-top: 8px;">Войти в чат</button>
     </div>
-
 
     <!-- ЭКРАН ЧАТА -->
     <div id="chat-screen">
@@ -757,62 +692,60 @@ input:focus { border-color: var(--accent-color); }
         <!-- ВЕРХНЯЯ ШАПКА ЧАТА -->
         <div class="header">
             
-            <!-- Левая часть шапки: Кнопка меню + Имя пользователя -->
             <div style="display: flex; align-items: center; gap: 10px;">
                 <div class="menu-container">                    
                     <button onclick="toggleMenu(event)" class="btn-A1" title="Меню" style="width:auto; padding: 5px 10px; font-size: 20px; background: #30363d;">☰</button>
                     
-			<!-- ВЫПАДАЮЩЕЕ МЕНЮ (3 ГРУППЫ) -->
-			<div id="myDropdown" class="menu-dropdown" style="min-width: 235px;">
-    
-				<!-- ГРУППА 1: ЧАТ + СИД-ФРАЗА -->
-				<div class="menu-header-row">
-					<span class="menu-section-label">ЧАТ</span>
-					<span id="menuSeedBadge" class="seed-badge" onclick="changeSeedPhrase()" title="Нажмите, чтобы сменить сид-фразу">🔑 ...</span>
-				</div>
-				<button class="menu-item-btn" onclick="loadMessages(true)">
-					<span>🔄</span> Обновить чат
-				</button>
-				<button class="menu-item-btn" onclick="toggleSearchBar()">
-					<span>🔍</span> Поиск по чату
-				</button>
+                    <!-- ВЫПАДАЮЩЕЕ МЕНЮ (3 ГРУППЫ) -->
+                    <div id="myDropdown" class="menu-dropdown" style="min-width: 235px;">
+                
+                        <!-- ГРУППА 1: ЧАТ + СИД-ФРАЗА -->
+                        <div class="menu-header-row">
+                            <span class="menu-section-label">ЧАТ</span>
+                            <span id="menuSeedBadge" class="seed-badge" onclick="changeSeedPhrase()" title="Нажмите, чтобы сменить сид-фразу">🔑 ...</span>
+                        </div>
+                        <button class="menu-item-btn" onclick="loadMessages(true)">
+                            <span>🔄</span> Обновить чат
+                        </button>
+                        <button class="menu-item-btn" onclick="toggleSearchBar()">
+                            <span>🔍</span> Поиск по чату
+                        </button>
 
-				<div class="menu-divider"></div>
+                        <div class="menu-divider"></div>
 
-				<!-- ГРУППА 2: ТОКЕН -->
-				<div class="menu-header-row">
-					<span class="menu-section-label">ТОКЕН</span>
-					<span id="menuTokenBadge" class="seed-badge" onclick="copyTokenFromBadge(event)" style="color: #e3b341;" title="Нажмите, чтобы скопировать токен">🔑 ...</span>
-				</div>
-				<button class="menu-item-btn" onclick="updateGithubToken()" style="color: #e3b341;">
-					<span>🔑</span> Обновить токен
-				</button>
-				<button class="menu-item-btn" onclick="deleteGithubToken()" style="color: #da3637;">
-					<span>🗑️</span> Удалить токен
-				</button>
+                        <!-- ГРУППА 2: ТОКЕН -->
+                        <div class="menu-header-row">
+                            <span class="menu-section-label">ТОКЕН</span>
+                            <span id="menuTokenBadge" class="seed-badge" onclick="copyTokenFromBadge(event)" style="color: #e3b341;" title="Нажмите, чтобы скопировать токен">🔑 ...</span>
+                        </div>
+                        <button class="menu-item-btn" onclick="updateGithubToken()" style="color: #e3b341;">
+                            <span>🔑</span> Обновить токен
+                        </button>
+                        <button class="menu-item-btn" onclick="deleteGithubToken()" style="color: #da3637;">
+                            <span>🗑️</span> Удалить токен
+                        </button>
 
-				<div class="menu-divider"></div>
+                        <div class="menu-divider"></div>
 
-				<!-- ГРУППА 3: РЕЗЕРВ + ИНСТРУМЕНТЫ АДМИНА -->
-				<div class="menu-section-label">РЕЗЕРВ</div>
-				<button class="menu-item-btn" onclick="downloadEncryptedLog()">
-					<span>💾</span> Скачать чат
-				</button>
-				<button id="adminShowHiddenBtn" class="menu-item-btn" onclick="toggleShowHidden()" style="display: none; color: #a371f7;">
-					<span>👁️</span> Показать скрытые: ВЫКЛ
-				</button>
+                        <!-- ГРУППА 3: РЕЗЕРВ + ИНСТРУМЕНТЫ АДМИНА -->
+                        <div class="menu-section-label">РЕЗЕРВ</div>
+                        <button class="menu-item-btn" onclick="downloadEncryptedLog()">
+                            <span>💾</span> Скачать чат
+                        </button>
+                        <button id="adminShowHiddenBtn" class="menu-item-btn" onclick="toggleShowHidden()" style="display: none; color: #a371f7;">
+                            <span>👁️</span> Показать скрытые: ВЫКЛ
+                        </button>
 
-				<!-- СЧЁТЧИК ЛИМИТОВ API (виден только администратору) -->
-				<div id="adminRateLimitInfo" style="display: none; border-top: 1px solid var(--border-color); margin-top: 6px; padding: 8px 12px 4px; font-size: 11px; color: #7d8590; justify-content: space-between; align-items: center;">
-					<span>📊 Лимит API:</span>
-					<span id="rateLimitValue" style="font-weight: 600; color: #58a6ff; white-space: nowrap;">— / 5000</span>
-				</div>
-			</div>
-        </div>
+                        <!-- СЧЁТЧИК ЛИМИТОВ API (виден только администратору) -->
+                        <div id="adminRateLimitInfo" style="display: none; border-top: 1px solid var(--border-color); margin-top: 6px; padding: 8px 12px 4px; font-size: 11px; color: #7d8590; justify-content: space-between; align-items: center;">
+                            <span>📊 Лимит API:</span>
+                            <span id="rateLimitValue" style="font-weight: 600; color: #58a6ff; white-space: nowrap;">— / 5000</span>
+                        </div>
+                    </div>
+                </div>
                 <span id="display-name" title="Пользователь" style="font-weight: bold;"></span>
             </div>
 
-            <!-- Правая часть шапки: Кнопки выделения (скрыты по умолчанию) + Индикатор сети + Выход -->
             <div style="display: flex; gap: 6px; align-items: center;">               
                 <div style="width: 10px; height: 10px; margin-left: 4px;">
                     <div id="statusIndicator" title="Сеть" class="status-dot"></div>
@@ -821,39 +754,34 @@ input:focus { border-color: var(--accent-color); }
             </div>
         </div>
 
-        <!-- ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ ПОИСКА ПО СООБЩЕНИЯМ (скрыта по умолчанию) -->
+        <!-- ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ ПОИСКА ПО СООБЩЕНИЯМ -->
         <div id="searchBar" class="search-bar">
             <input type="text" id="searchInput" placeholder="Поиск по сообщениям..." oninput="filterMessages()">
             <button class="close-search-btn" onclick="toggleSearchBar()" title="Закрыть поиск">✖</button>
         </div>
         <!-- ПЛАШКА ЗАКРЕПЛЁННОГО СООБЩЕНИЯ -->
-		<div id="pinnedBanner" class="pinned-banner" onclick="scrollToPinnedMessage()">
-			<div class="pinned-content">
-				<span class="pinned-title">📌 Закреплённое сообщение</span>
-				<span id="pinnedText" class="pinned-text"></span>
-			</div>
-		<button id="unpinBannerBtn" class="close-search-btn" onclick="triggerAdminPin(event)" title="Открепить" style="display:none; width:28px; height:28px; font-size:12px;">✖</button>
-		</div>
-		
+        <div id="pinnedBanner" class="pinned-banner" onclick="scrollToPinnedMessage()">
+            <div class="pinned-content">
+                <span class="pinned-title">📌 Закреплённое сообщение</span>
+                <span id="pinnedText" class="pinned-text"></span>
+            </div>
+            <button id="unpinBannerBtn" class="close-search-btn" onclick="triggerAdminPin(event)" title="Открепить" style="display:none; width:28px; height:28px; font-size:12px;">✖</button>
+        </div>
+        
         <!-- ЛЕНТА СООБЩЕНИЙ -->
         <div id="messages"></div>
         
-        <!-- КНОПКА ПРОКРУТКИ ВНИЗ и НИЖНЯЯ ПЛАВАЮЩАЯ ПАНЕЛЬ ДЕЙСТВИЙ (Столбиком у правого края) -->
-		<div class="floating-bottom-actions">
-			<button id="floatingDeleteBtn" onclick="triggerAdminDelete()" class="btn-A1 action-pill-btn" style="display: none; background: #da3637;" title="Удалить выбранные сообщения"><span>Удалить</span><span>🗑️</span>
-			</button>
-			<button id="floatingEditBtn" onclick="triggerAdminEditFromMenu()" class="btn-A1 action-pill-btn" style="display: none; background: #388bfd;" title="Редактировать выбранное сообщение"><span>Править</span><span>✏️</span>
-			</button>
-			<button id="floatingPinBtn" onclick="triggerAdminPin()" class="btn-A1 action-pill-btn" style="display: none; background: #00a884;" title="Закрепить или открепить сообщение"><span>Закрепить</span><span>📌</span>
-			</button>
-			<button id="copySelectionBtn" onclick="copySelectedMessages()" class="btn-A1 action-pill-btn" style="display: none; background: #2ea44f;" title="Копировать выбранное"><span>Копировать</span><span>📋</span>
-			</button>
-			<button id="clearSelectionBtn" onclick="clearSelection()" class="btn-A1 action-pill-btn" style="display: none; background: #30363d; border: 1px solid var(--border-color);" title="Снять выделение"><span>Отмена (0)</span><span>✖</span>
-			</button>
-			<button id="scroll-down-btn" onclick="scrollToBottom()" title="Вниз"><span>Вниз</span><span>▼</span></button>
-		</div>
+        <!-- КНОПКА ПРОКРУТКИ ВНИЗ и НИЖНЯЯ ПЛАВАЮЩАЯ ПАНЕЛЬ ДЕЙСТВИЙ -->
+        <div class="floating-bottom-actions">
+            <button id="floatingDeleteBtn" onclick="triggerAdminDelete()" class="btn-A1 action-pill-btn" style="display: none; background: #da3637;" title="Удалить выбранные сообщения"><span>Удалить</span><span>🗑️</span></button>
+            <button id="floatingEditBtn" onclick="triggerAdminEditFromMenu()" class="btn-A1 action-pill-btn" style="display: none; background: #388bfd;" title="Редактировать выбранное сообщение"><span>Править</span><span>✏️</span></button>
+            <button id="floatingPinBtn" onclick="triggerAdminPin()" class="btn-A1 action-pill-btn" style="display: none; background: #00a884;" title="Закрепить или открепить сообщение"><span>Закрепить</span><span>📌</span></button>
+            <button id="copySelectionBtn" onclick="copySelectedMessages()" class="btn-A1 action-pill-btn" style="display: none; background: #2ea44f;" title="Копировать выбранное"><span>Копировать</span><span>📋</span></button>
+            <button id="clearSelectionBtn" onclick="clearSelection()" class="btn-A1 action-pill-btn" style="display: none; background: #30363d; border: 1px solid var(--border-color);" title="Снять выделение"><span>Отмена (0)</span><span>✖</span></button>
+            <button id="scroll-down-btn" onclick="scrollToBottom()" title="Вниз"><span>Вниз</span><span>▼</span></button>
+        </div>
 
-        <!-- НИЖНЯЯ ПАНЕЛЬ ВВОДА (Капсула с полем слева + круглая кнопка отправки справа) -->
+        <!-- НИЖНЯЯ ПАНЕЛЬ ВВОДА -->
         <div class="bottom-bar">
             <div class="input-area">
                 <textarea id="msgInput" rows="1" placeholder="Сообщение..."></textarea>
@@ -861,21 +789,20 @@ input:focus { border-color: var(--accent-color); }
             </div>
             <button id="sendBtn" class="sendmsg-btn" onclick="sendMessage()" title="Отправить">➤</button>
         </div>
-		<!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ СООБЩЕНИЯ -->
-		<div id="editModal" class="modal-overlay" onclick="if(event.target === this) closeEditModal()">
-			<div class="modal-box">
-				<div class="modal-header">
-					<span>✏️ Редактирование сообщения</span>
-					<button onclick="closeEditModal()" style="background:none; border:none; color:#7d8590; font-size:18px; cursor:pointer; padding:0;">✖</button>
-				</div>
-				<textarea id="editModalInput" class="modal-textarea" placeholder="Введите текст сообщения..."></textarea>
-				<div class="modal-actions">
-					<button type="button" class="modal-btn modal-btn-cancel" onclick="closeEditModal()">Отмена</button>
-					<button type="button" id="saveEditBtn" class="modal-btn modal-btn-save" onclick="saveEditedMessage()">💾 Сохранить</button>
-				</div>
-			</div>
-		</div>
-
+        <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ СООБЩЕНИЯ -->
+        <div id="editModal" class="modal-overlay" onclick="if(event.target === this) closeEditModal()">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <span>✏️ Редактирование сообщения</span>
+                    <button onclick="closeEditModal()" style="background:none; border:none; color:#7d8590; font-size:18px; cursor:pointer; padding:0;">✖</button>
+                </div>
+                <textarea id="editModalInput" class="modal-textarea" placeholder="Введите текст сообщения..."></textarea>
+                <div class="modal-actions">
+                    <button type="button" class="modal-btn modal-btn-cancel" onclick="closeEditModal()">Отмена</button>
+                    <button type="button" id="saveEditBtn" class="modal-btn modal-btn-save" onclick="saveEditedMessage()">💾 Сохранить</button>
+                </div>
+            </div>
+        </div>
 
     </div>
 </div>
@@ -890,27 +817,27 @@ const GIST_ID = '336402aaf7f31fecfe6653a516491e04';
 const SUSER = 'cc0781950ffebec65a7f552e099f5111dc6526384615f13801e3f0d25b38e960';
 const APSHE = 'af33f6989f981b61cdf1764d7d0c24c6966b940eaec3be32ef75020fbdfb87ca';
 
-let currentUser = '';               // Имя текущего пользователя
-let currentSeed = '';               // Секретная сид-фраза (ключ шифрования)
-let updateInterval = null;          // Таймер автообновления чата
-let selectedCommentIds = new Set(); // Коллекция ID всех выделенных сообщений
-let expandedMessageIds = new Set(); // Коллекция ID всех раскрытых длинных сообщений
-let isAdminVerified = false;        // Флаг: введён ли мастер-пароль в текущей сессии
-let showHiddenMessages = false;     // Режим просмотра скрытых сообщений для админа
-let pinnedMessageId = null;     // ID закреплённого сообщения
-let pinCmdCommentId = null;     // ID служебного комментария с командой pin на сервере
+// ⚠️ Укажите реальный URL вашего web2.html (P2P-страница)
+const P2P_URL = 'https://tihakon.github.io/Wellcume/web2.html';
 
-// Очищает токен от случайных пробелов, переносов строк и невидимых символов
+let currentUser = '';
+let currentSeed = '';
+let updateInterval = null;
+let selectedCommentIds = new Set();
+let expandedMessageIds = new Set();
+let isAdminVerified = false;
+let showHiddenMessages = false;
+let pinnedMessageId = null;
+let pinCmdCommentId = null;
+
 function sanitizeToken(raw) {
     return (raw || '').replace(/[^\x21-\x7E]/g, '').trim();
 }
 
-// Возвращает сохранённый GitHub-токен из памяти браузера
 function getGithubToken() {
     return sanitizeToken(localStorage.getItem('cryptochat_github_token'));
 }
 
-// Обновляет бейдж текущего GitHub-токена в заголовке меню
 function updateMenuTokenBadge() {
     const badge = document.getElementById('menuTokenBadge');
     if (!badge) return;
@@ -927,7 +854,6 @@ function updateMenuTokenBadge() {
     badge.innerText = `🔑 ${masked}`;
 }
 
-// Копирует текущий GitHub-токен в буфер обмена при клике на бейдж
 async function copyTokenFromBadge(event) {
     if (event) event.stopPropagation();
 
@@ -958,7 +884,6 @@ async function copyTokenFromBadge(event) {
     }
 }
 
-// Запрашивает у пользователя новый токен и сохраняет его в localStorage
 function updateGithubToken() {
     const currentToken = getGithubToken();
     const maskedToken = currentToken.length > 10 
@@ -985,7 +910,6 @@ function updateGithubToken() {
     loadMessages();
 }
 
-// Удаляет сохранённый GitHub-токен из памяти браузера
 function deleteGithubToken() {
     if (!getGithubToken()) return alert("Токен и так не задан.");
     if (confirm("Удалить сохранённый GitHub-токен из этого браузера?")) {
@@ -1000,15 +924,14 @@ function deleteGithubToken() {
 // СЕГМЕНТ 2: АВТОРИЗАЦИЯ, ФОНОВОЕ ОБНОВЛЕНИЕ И ВЫХОД ИЗ ЧАТА
 // =========================================================================
 
-// Проверяет поля входа, открывает экран чата и включает админ-элементы при совпадении ника
 function enterChat() {
     currentUser = document.getElementById('userName').value.trim();
     currentSeed = document.getElementById('seedPhrase').value.trim();
 
     if (!currentUser || !currentSeed) return alert("Введите имя и сид-фразу!");
     if (currentUser.length > 16) return alert("Имя не должно превышать 16 символов!");
-	if (currentSeed.length > 16) return alert("Сид-фраза не должна превышать 16 символов!");
-	
+    if (currentSeed.length > 16) return alert("Сид-фраза не должна превышать 16 символов!");
+    
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('chat-screen').style.display = 'flex';
     document.getElementById('display-name').innerText = currentUser;
@@ -1016,7 +939,6 @@ function enterChat() {
     updateMenuSeedBadge();
     updateMenuTokenBadge();
 
-    // Показываем кнопки админа, переключатель скрытых и счётчик лимитов API только администратору
     const isAdmin = (CryptoJS.SHA256(currentUser).toString() === SUSER);
     const showHiddenBtn = document.getElementById('adminShowHiddenBtn');
     const rateBox = document.getElementById('adminRateLimitInfo');
@@ -1027,12 +949,10 @@ function enterChat() {
     }
     if (rateBox) rateBox.style.display = isAdmin ? 'flex' : 'none';
 
-
     startPolling();
     setTimeout(scrollToBottom, 1000);
 }
 
-// Запускает периодическую загрузку новых сообщений каждые 15 секунд
 function startPolling() { 
     if (!updateInterval) { 
         loadMessages();
@@ -1040,7 +960,6 @@ function startPolling() {
     }
 }
 
-// Останавливает таймер автообновления и сбрасывает индикатор сети
 function stopPolling() {
     if (updateInterval) {
         clearInterval(updateInterval);
@@ -1050,13 +969,11 @@ function stopPolling() {
     }
 }
 
-// Ставит запросы к серверу на паузу при сворачивании вкладки или браузера
 document.addEventListener('visibilitychange', function() {
     if (document.getElementById('chat-screen').style.display !== 'flex') return;
     if (document.hidden) stopPolling(); else startPolling();
 });
 
-// Полностью стирает сессию, кэш, выделения, права админа и возвращает на экран входа
 function logoutChat() {
     stopPolling();
     clearRamCache();
@@ -1069,7 +986,7 @@ function logoutChat() {
     pinnedMessageId = null;
     pinCmdCommentId = null;
     selectedCommentIds.clear();
-	expandedMessageIds.clear();
+    expandedMessageIds.clear();
     updateSelectionUI();
 
     const pinnedBanner = document.getElementById('pinnedBanner');
@@ -1099,22 +1016,19 @@ function logoutChat() {
     document.getElementById('login-screen').style.display = 'flex';
 }
 
-
 // =========================================================================
 // СЕГМЕНТ 3: КЭШИРОВАНИЕ, ШИФРОВАНИЕ, ЗАГРУЗКА И ОТПРАВКА СООБЩЕНИЙ
 // =========================================================================
 
-let completedPagesCache = {}; // RAM-кэш полностью заполненных страниц (по 100 сообщений)
-let lastKnownTotalCount = 0;  // Счётчик сообщений для отслеживания удалений на сервере
-let isSending = false;        // Защита от двойного нажатия кнопки отправки
+let completedPagesCache = {};
+let lastKnownTotalCount = 0;
+let isSending = false;
 
-// Очищает кэш сообщений в оперативной памяти
 function clearRamCache() {
     completedPagesCache = {};
     lastKnownTotalCount = 0;
 }
 
-// Считывает остаток запросов GitHub API и время до сброса из заголовков ответа и обновляет счётчик админа
 function updateRateLimitFromResponse(response) {
     if (!response || !response.headers) return;
     
@@ -1144,7 +1058,6 @@ function updateRateLimitFromResponse(response) {
     }
 }
 
-// Загружает все комментарии с GitHub, докачивая заново только последнюю неполную страницу
 async function fetchAllComments(token, forceFullReload = false) {
     if (forceFullReload) clearRamCache();
 
@@ -1187,7 +1100,6 @@ async function fetchAllComments(token, forceFullReload = false) {
     return allComments;
 }
 
-// Расшифровывает сообщения, фильтрует скрытые, определяет закреп и отрисовывает ленту
 async function loadMessages(forceFullReload = false) {
     const msgDiv = document.getElementById('messages');
     const indicator = document.getElementById('statusIndicator');
@@ -1204,12 +1116,11 @@ async function loadMessages(forceFullReload = false) {
         const comments = await fetchAllComments(token, forceFullReload);
         const isAdmin = (CryptoJS.SHA256(currentUser).toString() === SUSER);
         
-        const hiddenMap = new Map(); // ID скрытого сообщения -> ID комментария с командой hide
-        const visibleMessages = [];  // Все обычные сообщения
-        pinnedMessageId = null;      // Сбрасываем перед актуальным проходом
+        const hiddenMap = new Map();
+        const visibleMessages = [];
+        pinnedMessageId = null;
         pinCmdCommentId = null;
 
-        // 1-й проход: расшифровываем, собираем команды скрытия, закрепа и обычные сообщения
         comments.forEach((comment) => {
             const line = comment.body;
             if (!line || !line.trim()) return;
@@ -1237,22 +1148,21 @@ async function loadMessages(forceFullReload = false) {
                     } catch (err) {}
                     return;
                 }
-				
-				if (decrypted.startsWith('{"cmd":"p2p_')) return;
-				
+                
+                if (decrypted.startsWith('{"cmd":"p2p_')) return;
+                
                 visibleMessages.push({ id: String(comment.id), text: decrypted });
             } catch (e) {}
         });
 
-        // 2-й проход: отрисовываем видимые (и скрытые, если у админа включён режим просмотра)
         msgDiv.innerHTML = '';
         visibleMessages.forEach((msg) => {
             const hideCmdCommentId = hiddenMap.get(msg.id);
             const isHidden = Boolean(hideCmdCommentId);
             if (isHidden && (!isAdmin || !showHiddenMessages)) return;
 
-			const safeText = formatMessageWithLinks(msg.text, msg.id);            
-			const isSelectedClass = selectedCommentIds.has(msg.id) ? 'selected' : '';
+            const safeText = formatMessageWithLinks(msg.text, msg.id);            
+            const isSelectedClass = selectedCommentIds.has(msg.id) ? 'selected' : '';
             const adminClass = isAdmin ? 'admin-mode' : '';
             const hiddenClass = isHidden ? 'hidden-msg' : '';
             
@@ -1277,9 +1187,6 @@ async function loadMessages(forceFullReload = false) {
     }
 }
 
-
-
-// Шифрует текст сообщения и отправляет новым комментарием в GitHub Gist
 async function sendMessage() {
     if (isSending) return;
 
@@ -1325,19 +1232,16 @@ async function sendMessage() {
 // СЕГМЕНТ 4: УПРАВЛЕНИЕ МЕНЮ, СМЕНА СИД-ФРАЗЫ, ПОИСК И РЕЗЕРВНАЯ КОПИЯ
 // =========================================================================
 
-// Открывает или закрывает выпадающее меню в шапке
 function toggleMenu(event) {
     event.stopPropagation();
     document.getElementById("myDropdown").classList.toggle("show");
 }
 
-// Закрывает выпадающее меню при клике в любом месте страницы
 window.onclick = function() {
     const d = document.getElementById("myDropdown");
     if (d && d.classList.contains('show')) d.classList.remove('show');
 };
 
-// Обновляет бейдж текущей сид-фразы в заголовке меню
 function updateMenuSeedBadge() {
     const badge = document.getElementById('menuSeedBadge');
     if (!badge) return;
@@ -1346,7 +1250,6 @@ function updateMenuSeedBadge() {
     badge.innerText = `🔑 ${masked}`;
 }
 
-// Меняет сид-фразу без выхода из аккаунта и перерасшифровывает переписку
 function changeSeedPhrase() {
     const newSeed = prompt(`Текущая сид-фраза: ${currentSeed}\n\nВведите новую сид-фразу для переключения комнаты:`);
     if (newSeed === null) return;
@@ -1362,7 +1265,6 @@ function changeSeedPhrase() {
     loadMessages(false);
 }
 
-// Открывает или закрывает панель поиска и сбрасывает фильтр при закрытии
 function toggleSearchBar() {
     const bar = document.getElementById('searchBar');
     const input = document.getElementById('searchInput');
@@ -1378,19 +1280,16 @@ function toggleSearchBar() {
     }
 }
 
-// Фильтрует видимые сообщения в ленте по введённому поисковому запросу
 function filterMessages() {
     const input = document.getElementById('searchInput');
     if (!input) return;
     const query = input.value.toLowerCase().trim();
     document.querySelectorAll('.msg-item').forEach(el => {
-		const text = el.innerText.replace(/(?:\n?(?:Показать полностью ▼|Свернуть ▲))?(?:✖|👁️)?$/, '')
-.toLowerCase();
+        const text = el.innerText.replace(/(?:\n?(?:Показать полностью ▼|Свернуть ▲))?(?:✖|👁️)?$/, '').toLowerCase();
         el.style.display = text.includes(query) ? 'block' : 'none';
     });
 }
 
-// Выгружает все зашифрованные сообщения с сервера в текстовый файл (.txt)
 async function downloadEncryptedLog() {
     const indicator = document.getElementById('statusIndicator');
     if (indicator) indicator.className = 'status-dot loading';
@@ -1422,7 +1321,6 @@ async function downloadEncryptedLog() {
 // СЕГМЕНТ 5: МНОЖЕСТВЕННЫЙ ВЫБОР И КОПИРОВАНИЕ СООБЩЕНИЙ
 // =========================================================================
 
-// Добавляет или убирает сообщение из множества выбранных при клике
 function selectMessage(commentId) {
     const id = String(commentId);
     const el = document.getElementById(`msg-${id}`);
@@ -1436,7 +1334,6 @@ function selectMessage(commentId) {
     updateSelectionUI();
 }
 
-// Обновляет видимость и счётчик кнопок в плавающей нижней панели
 function updateSelectionUI() {
     const clearBtn = document.getElementById('clearSelectionBtn');
     const copyBtn = document.getElementById('copySelectionBtn');
@@ -1479,27 +1376,24 @@ function updateSelectionUI() {
         if (floatEditBtn) floatEditBtn.style.display = 'none';
         if (floatDelBtn) floatDelBtn.style.display = 'none';
     }
-	const scrollDownBtn = document.getElementById('scroll-down-btn');
-		if (scrollDownBtn) {
-			scrollDownBtn.classList.toggle('expanded-pill', selectedCommentIds.size > 0);
-		}
+    const scrollDownBtn = document.getElementById('scroll-down-btn');
+    if (scrollDownBtn) {
+        scrollDownBtn.classList.toggle('expanded-pill', selectedCommentIds.size > 0);
+    }
 }
 
-// Снимает выделение со всех отмеченных сообщений
 function clearSelection() {
     selectedCommentIds.clear();
     document.querySelectorAll('.msg-item.selected').forEach(el => el.classList.remove('selected'));
     updateSelectionUI();
 }
 
-// Копирует текст всех выделенных сообщений в буфер обмена в порядке сверху вниз
 async function copySelectedMessages() {
     if (selectedCommentIds.size === 0) return;
 
     const texts = [];
     document.querySelectorAll('.msg-item.selected').forEach(el => {
-		const cleanText = el.innerText.replace(/(?:\n?(?:Показать полностью ▼|Свернуть ▲))?(?:✖|👁️)?$/, '')
-.trim();
+        const cleanText = el.innerText.replace(/(?:\n?(?:Показать полностью ▼|Свернуть ▲))?(?:✖|👁️)?$/, '').trim();
         if (cleanText) texts.push(cleanText);
     });
 
@@ -1528,17 +1422,15 @@ async function copySelectedMessages() {
     } else {
         clearSelection();
     }
-
 }
 
 // =========================================================================
 // СЕГМЕНТ 6: ПРАВА АДМИНИСТРАТОРА, МОДАЛЬНОЕ РЕДАКТИРОВАНИЕ И УТИЛИТЫ UI
 // =========================================================================
 
-let editingCommentId = null;  // ID сообщения, открытого в окне редактирования
-let editingOriginalText = ''; // Исходный текст до изменений
+let editingCommentId = null;
+let editingOriginalText = '';
 
-// Проверяет ник админа и запрашивает мастер-пароль (один раз за сессию)
 function verifyAdmin() {
     if (CryptoJS.SHA256(currentUser).toString() !== SUSER) {
         alert("Нет прав администратора!");
@@ -1556,7 +1448,6 @@ function verifyAdmin() {
     return true;
 }
 
-// Включает или выключает отображение скрытых сообщений в ленте для администратора
 function toggleShowHidden() {
     if (!verifyAdmin()) return;
 
@@ -1570,7 +1461,6 @@ function toggleShowHidden() {
     loadMessages(false);
 }
 
-// Отправляет служебную команду, скрывающую выбранное сообщение для всех участников
 async function hideMessageForAll(event, commentId) {
     event.stopPropagation();
     if (!verifyAdmin()) return;
@@ -1610,7 +1500,6 @@ async function hideMessageForAll(event, commentId) {
     }
 }
 
-// Удаляет служебную команду скрытия и возвращает сообщение в общую ленту
 async function unhideMessageForAll(event, msgId, hideCmdCommentId) {
     event.stopPropagation();
     if (!verifyAdmin()) return;
@@ -1638,7 +1527,6 @@ async function unhideMessageForAll(event, msgId, hideCmdCommentId) {
 
         selectedCommentIds.delete(String(msgId));
         updateSelectionUI();
-        // Вызываем с true, чтобы сбросить кэш страниц, так как комментарий был удалён
         await loadMessages(true);
     } catch (err) {
         alert("Ошибка при восстановлении: " + err.message);
@@ -1646,14 +1534,13 @@ async function unhideMessageForAll(event, msgId, hideCmdCommentId) {
     }
 }
 
-// Запускает редактирование из пункта меню "ЧАТ -> Редактировать" (требует выделить ровно 1 смс)
 function triggerAdminEditFromMenu() {
     if (selectedCommentIds.size === 0) return alert("Сначала выделите сообщение для редактирования!");
     if (selectedCommentIds.size > 1) return alert("Для редактирования нужно выделить только ОДНО сообщение!");
     const singleId = Array.from(selectedCommentIds)[0];
     editMessage({ stopPropagation: () => {} }, singleId);
 }
-// Открывает модальное окно редактирования и загружает в него текст выбранного сообщения
+
 function editMessage(event, commentId) {
     event.stopPropagation();
     if (!verifyAdmin()) return;
@@ -1661,8 +1548,7 @@ function editMessage(event, commentId) {
     const msgEl = document.getElementById(`msg-${commentId}`);
     if (!msgEl) return;
 
-    const currentText = msgEl.innerText.replace(/(?:\n?(?:Показать полностью ▼|Свернуть ▲))?(?:✖|👁️)?$/, '')
-.trim();
+    const currentText = msgEl.innerText.replace(/(?:\n?(?:Показать полностью ▼|Свернуть ▲))?(?:✖|👁️)?$/, '').trim();
     editingCommentId = commentId;
     editingOriginalText = currentText;
 
@@ -1676,7 +1562,6 @@ function editMessage(event, commentId) {
     textarea.setSelectionRange(textarea.value.length, textarea.value.length);
 }
 
-// Закрывает модальное окно редактирования и сбрасывает временные данные
 function closeEditModal() {
     const modal = document.getElementById('editModal');
     if (modal) modal.style.display = 'none';
@@ -1684,7 +1569,6 @@ function closeEditModal() {
     editingOriginalText = '';
 }
 
-// Шифрует обновлённый текст из модального окна и отправляет на сервер GitHub (PATCH)
 async function saveEditedMessage() {
     if (!editingCommentId) return;
 
@@ -1732,7 +1616,6 @@ async function saveEditedMessage() {
     }
 }
 
-// Массово удаляет все выделенные сообщения с сервера GitHub (DELETE)
 async function triggerAdminDelete() {
     if (selectedCommentIds.size === 0) return alert("Сначала выделите хотя бы одно сообщение!");
     if (!verifyAdmin()) return;
@@ -1768,19 +1651,16 @@ async function triggerAdminDelete() {
     }
 }
 
-// Переключает видимость сид-фразы на экране входа (глазок)
 function toggleSeedVisibility() {
     const seedInput = document.getElementById('seedPhrase');
     seedInput.type = (seedInput.type === 'password') ? 'text' : 'password';
 }
 
-// Плавно прокручивает ленту сообщений в самый низ
 function scrollToBottom() {
     const msgDiv = document.getElementById('messages');
     msgDiv.scrollTo({ top: msgDiv.scrollHeight, behavior: 'smooth' });
 }
 
-// Динамически изменяет высоту поля ввода при наборе и удалении строк
 function autoResizeInput() {
     const el = document.getElementById('msgInput');
     if (!el) return;
@@ -1790,20 +1670,53 @@ function autoResizeInput() {
     el.style.overflowY = (el.scrollHeight > 140) ? 'auto' : 'hidden';
 }
 
-// Заглушка для кнопки "+"
+// =========================================================================
+// КНОПКА "🞤" — ОТКРЫТИЕ P2P-ПЕРЕДАЧИ (web2.html)
+// =========================================================================
+// Сессия передаётся через postMessage (приоритет) с фолбэком на URL-хэш.
+// ⚠️ Токен НЕ передаётся — web2.html берёт его из localStorage того же origin.
+
 function random() {
     if (!currentUser || !currentSeed) return alert("Сначала войдите в чат!");
     if (!getGithubToken()) return alert("Сначала задайте GitHub-токен в меню!");
 
-    // Токен НЕ передаём — web2.txt возьмёт его из localStorage
-    const P2P_URL = 'https://tihakon.github.io/Wellcume/p2p.html';
-    const payload = JSON.stringify({ u: currentUser, s: currentSeed });
-    const hashData = encodeURIComponent(payload);
+    // Открываем P2P-страницу
+    const win = window.open(P2P_URL, '_blank');
+    if (!win) {
+        alert("Не удалось открыть окно. Проверьте блокировщик всплывающих окон.");
+        return;
+    }
 
-    // Открываем и сразу чистим хэш из адресной строки нового окна
-    const win = window.open(`${P2P_URL}#${hashData}`, '_blank');
-    // Опционально: можно через postMessage, но проще оставить хэш —
-    // он не содержит секретов, только имя и сид-фразу (сид — секрет!)
+    // Пытаемся договориться через postMessage
+    const targetOrigin = new URL(P2P_URL).origin;
+    let sent = false;
+
+    const onMsg = (e) => {
+        if (e.origin !== targetOrigin) return;
+        if (e.data && e.data.type === 'p2p_ready') {
+            win.postMessage(
+                { type: 'p2p_session', u: currentUser, s: currentSeed },
+                targetOrigin
+            );
+            sent = true;
+            window.removeEventListener('message', onMsg);
+        }
+    };
+    window.addEventListener('message', onMsg);
+
+    // Фолбэк: если через 1.5 сек дочернее окно не ответило — кидаем данные в хэш
+    setTimeout(() => {
+        if (sent) return;
+        try {
+            if (win.closed) return;
+            const payload = JSON.stringify({ u: currentUser, s: currentSeed });
+            // Меняем hash у дочернего окна (без токена!)
+            win.location.hash = encodeURIComponent(payload);
+        } catch (e) {
+            // cross-origin — не сможем, но postMessage обычно успевает
+        }
+        window.removeEventListener('message', onMsg);
+    }, 1500);
 }
 
 // --- СЛУШАТЕЛИ СОБЫТИЙ КЛАВИАТУРЫ И ПРОКРУТКИ ---
@@ -1840,20 +1753,17 @@ document.getElementById('editModalInput').addEventListener('keydown', function(e
 const messagesContainer = document.getElementById('messages');
 const scrollBtn = document.getElementById('scroll-down-btn');
 
-
 messagesContainer.addEventListener('scroll', function() {
     const isScrolledUp = (messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight) > 200;
     scrollBtn.style.display = isScrolledUp ? 'flex' : 'none';
 });
 
-// Отрисовывает или скрывает верхнюю плашку закреплённого сообщения
 function updatePinnedBanner(visibleMessages, hiddenMap, isAdmin) {
     const banner = document.getElementById('pinnedBanner');
     const textEl = document.getElementById('pinnedText');
     const unpinBtn = document.getElementById('unpinBannerBtn');
     if (!banner || !textEl) return;
 
-    // Если закреп не задан или закреплённое сообщение было скрыто админом — прячем плашку
     if (!pinnedMessageId || hiddenMap.has(pinnedMessageId)) {
         banner.style.display = 'none';
         return;
@@ -1870,7 +1780,6 @@ function updatePinnedBanner(visibleMessages, hiddenMap, isAdmin) {
     if (unpinBtn) unpinBtn.style.display = isAdmin ? 'block' : 'none';
 }
 
-// Прокручивает ленту к закреплённому сообщению и кратковременно подсвечивает его
 function scrollToPinnedMessage() {
     if (!pinnedMessageId) return;
     const el = document.getElementById(`msg-${pinnedMessageId}`);
@@ -1878,11 +1787,10 @@ function scrollToPinnedMessage() {
 
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el.classList.remove('highlight-jump');
-    void el.offsetWidth; // Принудительный перезапуск CSS-анимации
+    void el.offsetWidth;
     el.classList.add('highlight-jump');
 }
 
-// Закрепляет выбранное сообщение или снимает закрепление (с кнопки или с плашки)
 async function triggerAdminPin(event) {
     if (event) event.stopPropagation();
     if (!verifyAdmin()) return;
@@ -1890,7 +1798,6 @@ async function triggerAdminPin(event) {
     const token = getGithubToken();
     if (!token) return alert("Ключ доступа не задан!");
 
-    // Если передан event (клик по ✖ на верхней плашке) — открепляем текущее закреплённое
     const targetId = event ? pinnedMessageId : Array.from(selectedCommentIds)[0];
     if (!targetId) return;
 
@@ -1904,7 +1811,6 @@ async function triggerAdminPin(event) {
     if (indicator) indicator.className = 'status-dot loading';
 
     try {
-        // 1. Если на сервере уже висит старая команда pin — удаляем её, чтобы не копить дубли
         if (pinCmdCommentId) {
             const delRes = await fetch(`https://api.github.com/gists/${GIST_ID}/comments/${pinCmdCommentId}`, {
                 method: 'DELETE',
@@ -1916,7 +1822,6 @@ async function triggerAdminPin(event) {
             updateRateLimitFromResponse(delRes);
         }
 
-        // 2. Если это было не просто снятие закрепа — записываем новую команду pin
         if (!isUnpinning) {
             const commandText = JSON.stringify({ cmd: "pin", id: String(targetId) });
             const encrypted = CryptoJS.AES.encrypt(commandText, currentSeed).toString();
@@ -1941,16 +1846,13 @@ async function triggerAdminPin(event) {
     }
 }
 
-// Экранирует HTML, делает ссылки кликабельными и учитывает состояние раскрытия (isExpanded)
 function formatMessageWithLinks(rawText, msgId = null) {
-    // 1. Защита от XSS-инъекций
     let formatted = rawText
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 
-    // 2. Превращаем ссылки в кликабельные
     const urlRegex = /(https?:\/\/[^\s<>"']+)/g;
     formatted = formatted.replace(urlRegex, (url) => {
         const cleanUrl = url.replace(/[.,;:!?)]+$/, '');
@@ -1958,7 +1860,6 @@ function formatMessageWithLinks(rawText, msgId = null) {
         return `<a href="${cleanUrl}" class="msg-link" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${cleanUrl}</a>${trailingChars}`;
     });
 
-    // 3. Ищем метку разрыва: строка из трёх дефисов (---) или тег [cut]
     const cutRegex = /(?:\r?\n---\r?\n|\s*\[cut\]\s*)/;
     const match = formatted.match(cutRegex);
 
@@ -1968,7 +1869,6 @@ function formatMessageWithLinks(rawText, msgId = null) {
         const hiddenPart = formatted.slice(splitIndex + match.length);
 
         if (hiddenPart.trim().length > 0) {
-            // Проверяем, раскрыто ли это сообщение сейчас
             const isExpanded = msgId && expandedMessageIds.has(String(msgId));
             const expandedClass = isExpanded ? ' expanded' : '';
             const btnText = isExpanded ? 'Свернуть ▲' : 'Показать полностью ▼';
@@ -1980,16 +1880,14 @@ function formatMessageWithLinks(rawText, msgId = null) {
     return formatted;
 }
 
-// Разворачивает или сворачивает длинное сообщение и запоминает его ID
 function toggleMsgCut(event, btn, msgId) {
-    event.stopPropagation(); // Блокируем случайное выделение сообщения
+    event.stopPropagation();
     const hiddenSpan = btn.parentElement.querySelector('.msg-cut-body');
     if (!hiddenSpan) return;
 
     const isExpanded = hiddenSpan.classList.toggle('expanded');
     btn.innerText = isExpanded ? 'Свернуть ▲' : 'Показать полностью ▼';
 
-    // Сохраняем или удаляем ID из памяти браузера
     if (msgId) {
         const idStr = String(msgId);
         if (isExpanded) {
