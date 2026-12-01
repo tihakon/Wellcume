@@ -390,9 +390,28 @@ function initPC(isInitiator) {
     }
     pc = new RTCPeerConnection(rtcConfig);
 
+    // === ЛОГИРОВАНИЕ: роль (отправитель/получатель) ===
+    const role = isInitiator ? 'SENDER' : 'RECEIVER';
+    console.log(`[P2P ${role}] RTCPeerConnection создан`);
+
+    // === ЛОГИРОВАНИЕ: состояние ICE (проверка NAT/STUN/TURN) ===
+    pc.oniceconnectionstatechange = () => {
+        console.log(`[P2P ${role}] ICE connectionState:`, pc.iceConnectionState);
+        if (pc.iceConnectionState === 'failed') {
+            console.error(`[P2P ${role}] ❌ ICE failed — нужен TURN-сервер или сеть блокирует UDP`);
+        }
+    };
+
+    pc.onicegatheringstatechange = () => {
+        console.log(`[P2P ${role}] ICE gatheringState:`, pc.iceGatheringState);
+    };
+
+    // === ЛОГИРОВАНИЕ: состояние соединения ===
     pc.onconnectionstatechange = () => {
         if (!pc) return;
         const st = pc.connectionState;
+        console.log(`[P2P ${role}] connectionState:`, st);
+
         if (st === 'failed' || st === 'disconnected' || st === 'closed') {
             if (isTransferring) {
                 setStatus('Соединение потеряно.', '#f85149');
@@ -401,8 +420,24 @@ function initPC(isInitiator) {
         }
     };
 
+    // === ЛОГИРОВАНИЕ: состояние signalingState (offer/answer) ===
+    pc.onsignalingstatechange = () => {
+        console.log(`[P2P ${role}] signalingState:`, pc.signalingState);
+    };
+
+    // === ЛОГИРОВАНИЕ: какие ICE-кандидаты собраны (host/srflx/relay) ===
+    pc.onicecandidate = (e) => {
+        if (e.candidate) {
+            const type = e.candidate.type || '?';
+            console.log(`[P2P ${role}] ICE candidate:`, type, e.candidate.candidate);
+        } else {
+            console.log(`[P2P ${role}] ICE candidates gathering COMPLETE`);
+        }
+    };
+
     if (!isInitiator) {
         pc.ondatachannel = (e) => {
+            console.log(`[P2P ${role}] ondatachannel:`, e.channel.label);
             dc = e.channel;
             setupDataChannel(dc, false);
         };
