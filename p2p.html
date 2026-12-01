@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self';
-         script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;
-         connect-src https://api.github.com stun: turn:;
-         style-src 'self' 'unsafe-inline';"
+          content="default-src 'self';
+                   script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;
+                   connect-src https://api.github.com stun: turn:;
+                   style-src 'self' 'unsafe-inline';">
     <title>cryptochat — P2P Передача</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <style>
@@ -97,7 +97,6 @@
         .btn-danger { background: #da3637; }
         .btn-danger:hover { background: #e55354; }
 
-        /* Модалка принятия файла */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -176,56 +175,53 @@
 // =========================================================================
 
 const GIST_ID = '336402aaf7f31fecfe6653a516491e04';
-const MAX_FILE_SIZE = 100 * 1024 * 1024;   // 100 МБ
-const CHUNK_SIZE = 16384;                  // 16 КБ — безопасный размер для DataChannel
-const BUFFER_HIGH = 1024 * 1024;           // 1 МБ — порог backpressure
-const BUFFER_LOW = 256 * 1024;             // 256 КБ — порог возобновления
-const SIGNAL_TTL_MS = 2 * 60 * 1000;       // Сигналы старше 2 минут игнорируем
+const MAX_FILE_SIZE = 100 * 1024 * 1024;
+const CHUNK_SIZE = 16384;
+const BUFFER_HIGH = 1024 * 1024;
+const BUFFER_LOW = 256 * 1024;
+const SIGNAL_TTL_MS = 2 * 60 * 1000;
 const POLL_INTERVAL_MS = 4000;
 
 const rtcConfig = {
     iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' }
-        // Для работы за симметричным NAT добавьте TURN:
         // { urls: 'turn:your.turn.server:3478', username: 'user', credential: 'pass' }
     ]
 };
 
 let currentUser = '';
 let currentSeed = '';
-let token = (localStorage.getItem('cryptochat_github_token') || '')...
+let token = (localStorage.getItem('cryptochat_github_token') || '')
     .replace(/[^\x21-\x7E]/g, '').trim();
 
 let pc = null;
 let dc = null;
-let pendingFile = null;          // File, который отправляем
-let incomingOffer = null;        // { sig, sdp } для модалки принятия
-let isTransferring = false;      // блокировка параллельных передач
+let pendingFile = null;
+let incomingOffer = null;
+let isTransferring = false;
 let isSender = false;
 
-const processedIds = new Map();  // id -> timestamp
+const processedIds = new Map();
 let pollTimer = null;
+let sessionReady = false;
 
-// --- Разбор URL-хэша ---
-try {
-    const rawHash = decodeURIComponent(window.location.hash.slice(1));
-    const parsed = JSON.parse(rawHash);
-    currentUser = parsed.u;
-    currentSeed = parsed.s;
-    if (!currentUser || !currentSeed) throw new Error('empty');
+// --- Получение сессии ---
+// 1) Сначала пробуем URL-хэш (фолбэк от web.html)
+// 2) Параллельно сообщаем открывшему окну, что готовы принять сессию через postMessage
+
+function applySession(u, s) {
+    currentUser = u;
+    currentSeed = s;
     document.getElementById('sessionInfo').innerText =
         `Пользователь: ${currentUser} • Комната: ${currentSeed.slice(0, 3)}…`;
-} catch (e) {
-    document.getElementById('sessionInfo').innerText =
-        'Ошибка: откройте эту страницу из основного чата (кнопка «🞤»).';
-    document.getElementById('sessionInfo').style.color = '#f85149';
-    disableUI();
+    document.getElementById('sessionInfo').style.color = '#58a6ff';
+    sessionReady = true;
+    startPollingOnce();
 }
 
-if (!token) {
-    document.getElementById('sessionInfo').innerText =
-        'Ошибка: GitHub-токен не задан. Откройте основной чат и задайте токен в меню.';
+function failSession(msg) {
+    document.getElementById('sessionInfo').innerText = msg;
     document.getElementById('sessionInfo').style.color = '#f85149';
     disableUI();
 }
@@ -233,6 +229,47 @@ if (!token) {
 function disableUI() {
     const dz = document.getElementById('dropZone');
     if (dz) dz.classList.add('disabled');
+}
+
+// Попытка №1: URL-хэш
+(function tryHash() {
+    try {
+        const raw = window.location.hash.slice(1);
+        if (!raw) return;
+        const parsed = JSON.parse(decodeURIComponent(raw));
+        if (parsed.u && parsed.s) {
+            applySession(parsed.u, parsed.s);
+        }
+    } catch (e) {
+        // тихо игнорируем — возможно, сессия придёт через postMessage
+    }
+})();
+
+// Попытка №2: postMessage от родителя
+if (window.opener) {
+    try {
+        window.opener.postMessage({ type: 'p2p_ready' }, '*');
+    } catch (e) {}
+
+    window.addEventListener('message', function onSession(e) {
+        if (!e.data || e.data.type !== 'p2p_session') return;
+        if (!e.data.u || !e.data.s) return;
+        if (sessionReady) return;
+        applySession(e.data.u, e.data.s);
+        window.removeEventListener('message', onSession);
+    });
+}
+
+// Проверка токена
+if (!token) {
+    failSession('Ошибка: GitHub-токен не задан. Откройте основной чат и задайте токен в меню.');
+} else if (!sessionReady) {
+    // Ждём сессию (хэш или postMessage) — статус показываем через 2 сек
+    setTimeout(() => {
+        if (!sessionReady) {
+            failSession('Ошибка: сессия не получена. Откройте эту страницу из основного чата (кнопка «🞤»).');
+        }
+    }, 2000);
 }
 
 function setStatus(text, color = '#7d8590') {
@@ -327,7 +364,7 @@ async function startSendFile(file) {
         await sendSignal({
             cmd: 'p2p_offer',
             from: currentUser,
-            to: null,                 // null = широковещательный offer, но обрабатывает только выбранный получатель
+            to: null,
             name: file.name,
             size: file.size,
             mime: file.type || 'application/octet-stream',
@@ -335,7 +372,6 @@ async function startSendFile(file) {
         });
 
         setStatus(`Ожидание принятия файла "${file.name}" собеседником...`, '#e3b341');
-        // Таймаут ожидания принятия
         setTimeout(() => {
             if (isSender && isTransferring && dc && dc.readyState !== 'open') {
                 setStatus('Собеседник не принял файл (таймаут).', '#e3b341');
@@ -373,7 +409,6 @@ function initPC(isInitiator) {
     }
 }
 
-// --- DataChannel: общий обработчик для отправителя и получателя ---
 function setupDataChannel(channel, sender) {
     channel.binaryType = 'arraybuffer';
 
@@ -403,7 +438,6 @@ function setupDataChannel(channel, sender) {
     };
 
     channel.onmessage = (e) => {
-        // Получатель
         if (!sender) {
             if (typeof e.data === 'string') {
                 try {
@@ -430,7 +464,6 @@ function setupDataChannel(channel, sender) {
                 }
                 return;
             }
-            // Бинарный чанк
             if (!meta) return;
             buffers.push(e.data);
             received += e.data.byteLength;
@@ -476,7 +509,6 @@ function setupDataChannel(channel, sender) {
         }
     };
 
-    // Для отправителя: возобновление после backpressure
     channel.onbufferedamountlow = () => {
         if (sender && pendingFile && channel._resume) {
             const fn = channel._resume;
@@ -486,12 +518,10 @@ function setupDataChannel(channel, sender) {
     };
 }
 
-// --- Отправка чанков с backpressure ---
 function sendChunks(channel, file, startTime) {
     let offset = 0;
     let aborted = false;
 
-    // Позволяет cancelTransfer остановить цикл
     channel._abort = () => { aborted = true; };
 
     const reader = new FileReader();
@@ -533,7 +563,6 @@ function sendChunks(channel, file, startTime) {
             setStatus(`Файл "${file.name}" успешно отправлен!`, '#2ea44f');
             setTimeout(() => hideProgress(), 1500);
             pendingFile = null;
-            // Не закрываем канал сразу — дадим получателю дособрать blob
             setTimeout(() => cleanupTransfer(), 3000);
         }
     };
@@ -595,7 +624,6 @@ async function sendSignal(obj) {
     });
     const data = await res.json();
     if (data && data.id) {
-        // Самоуничтожение сигнала через 40 секунд
         setTimeout(() => {
             githubApi(`/comments/${data.id}`, { method: 'DELETE' }).catch(() => {});
         }, 40000);
@@ -634,10 +662,9 @@ async function pollSignals() {
             if (sig.from === currentUser) continue;
 
             if (sig.cmd === 'p2p_offer') {
-                // Адресность: если указан to и это не мы — игнор
                 if (sig.to && sig.to !== currentUser) continue;
-                if (isTransferring) continue; // заняты — игнор
-                if (incomingOffer) continue;  // уже есть предложение на рассмотрении
+                if (isTransferring) continue;
+                if (incomingOffer) continue;
 
                 incomingOffer = { sig, commentId: id };
                 showAcceptModal(sig);
@@ -660,14 +687,20 @@ async function pollSignals() {
             }
         }
     } catch (e) {
-        // сетевые ошибки игнорируем — повторим на следующем тике
+        // сетевые ошибки игнорируем
     } finally {
-        // Чистим processedIds от старых записей
         const cutoff = Date.now() - SIGNAL_TTL_MS * 2;
         for (const [id, ts] of processedIds) {
             if (ts < cutoff) processedIds.delete(id);
         }
     }
+}
+
+function startPollingOnce() {
+    if (pollTimer) return;
+    if (!currentUser || !currentSeed || !token) return;
+    pollSignals();
+    pollTimer = setInterval(pollSignals, POLL_INTERVAL_MS);
 }
 
 // =========================================================================
@@ -760,13 +793,8 @@ function cancelTransfer() {
 }
 
 // =========================================================================
-// СЕГМЕНТ 7: СТАРТ ПОЛЛИНГА И ЗАВЕРШЕНИЕ
+// СЕГМЕНТ 7: ЗАВЕРШЕНИЕ
 // =========================================================================
-
-if (currentUser && currentSeed && token) {
-    pollSignals();
-    pollTimer = setInterval(pollSignals, POLL_INTERVAL_MS);
-}
 
 window.addEventListener('beforeunload', () => {
     if (pollTimer) clearInterval(pollTimer);
