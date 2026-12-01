@@ -615,13 +615,33 @@ input:focus { border-color: var(--accent-color); }
     background: transparent;
     border: none;
     color: white;
-    border-radius: 18px;
+    border-radius: 18px 0px 0px 18px;
     padding: 9px 15px;
     font-size: 15px;
     line-height: 20px;
     outline: none;
     font-family: inherit;
 }
+
+/* Кнопка "+" внутри правой части капсулы ввода (без функционала) */
+.addmsg-btn { 
+    width: 44px; 
+    height: 38px; 
+    padding: 0;
+    border: none;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    background: transparent;
+    color: #708499;
+    border-radius: 0px 18px 18px 0px;
+    transition: background 0.2s;
+}
+
+.addmsg-btn:active { background: rgba(255, 255, 255, 0.05); }
 
 .sendmsg-btn { 
     width: 40px; 
@@ -765,11 +785,13 @@ input:focus { border-color: var(--accent-color); }
 
         <!-- НИЖНЯЯ ПАНЕЛЬ ВВОДА -->
         <div class="bottom-bar">
-            <div class="input-area">
-                <textarea id="msgInput" rows="1" placeholder="Сообщение..."></textarea>
-            </div>
-            <button id="sendBtn" class="sendmsg-btn" onclick="sendMessage()" title="Отправить">➤</button>
-        </div>
+			<div class="input-area">
+				<textarea id="msgInput" rows="1" placeholder="Сообщение..."></textarea>
+				<button class="addmsg-btn" onclick="random()" title="Действие">🞤</button>
+			</div>
+			<button id="sendBtn" class="sendmsg-btn" onclick="sendMessage()" title="Отправить">➤</button>
+		</div>
+		
         <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ СООБЩЕНИЯ -->
         <div id="editModal" class="modal-overlay" onclick="if(event.target === this) closeEditModal()">
             <div class="modal-box">
@@ -1636,6 +1658,11 @@ function toggleSeedVisibility() {
 function scrollToBottom() {
     const msgDiv = document.getElementById('messages');
     msgDiv.scrollTo({ top: msgDiv.scrollHeight, behavior: 'smooth' });
+}
+
+// Заглушка для кнопки "+" (P2P-функционал удалён)
+function random() {
+    alert("Функция временно недоступна.");
 }
 
 function autoResizeInput() {
